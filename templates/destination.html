@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+
+{% block title %}{{ destination.name }} – Destination Guide & Planning – TravelMate{% endblock %}
+
+{% block content %}
+<!-- Destination Header Hero -->
+<div class="position-relative bg-dark text-white py-5" style="background: linear-gradient(rgba(11, 19, 43, 0.7), rgba(11, 19, 43, 0.85)), url('{{ destination.image }}') center/cover no-repeat;">
+    <div class="container py-4">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill">
+                        <i class="bi bi-geo-alt-fill me-1"></i> {{ destination.location }}
+                    </span>
+                    <span class="eco-score-badge bg-white">
+                        <i class="bi bi-leaf-fill text-success"></i> Eco-Score: {{ destination.eco_score }}/100
+                    </span>
+                    <span class="rating-badge">
+                        <i class="bi bi-star-fill text-warning"></i> {{ destination.rating }} / 5.0
+                    </span>
+                </div>
+
+                <h1 class="display-4 fw-bold text-white mb-3">{{ destination.name }}</h1>
+                
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    {% for cat in destination.category %}
+                        <span class="badge bg-light bg-opacity-25 text-white border border-light border-opacity-25 px-3 py-2 rounded-pill">
+                            {{ cat }}
+                        </span>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ url_for('trips.planner', dest=destination._id) }}" class="btn btn-gradient-primary btn-lg rounded-pill px-4 fw-bold shadow">
+                        <i class="bi bi-magic me-2"></i> Plan Trip to {{ destination.name }}
+                    </a>
+                    <button class="btn btn-outline-light btn-lg rounded-pill px-4 btn-wishlist-toggle {% if is_in_wishlist %}active{% endif %}" 
+                            data-item-id="{{ destination._id }}" 
+                            data-item-type="destination">
+                        <i class="bi {% if is_in_wishlist %}bi-heart-fill text-danger{% else %}bi-heart{% endif %} me-1"></i> 
+                        <span>{% if is_in_wishlist %}Saved in Wishlist{% else %}Save to Wishlist{% endif %}</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Trip Spec Card -->
+            <div class="col-lg-4 mt-4 mt-lg-0">
+                <div class="card bg-white text-dark rounded-4 shadow-lg border-0 p-4">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2">Quick Trip Summary</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small"><i class="bi bi-calendar-event me-2 text-primary"></i>Best Time</span>
+                        <strong class="small">{{ destination.best_time }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small"><i class="bi bi-clock-history me-2 text-warning"></i>Ideal Duration</span>
+                        <strong class="small">{{ destination.recommended_duration }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted small"><i class="bi bi-cash-coin me-2 text-success"></i>Approx Budget</span>
+                        <strong class="small text-primary fs-6">{{ destination.budget|currency }}</strong>
+                    </div>
+                    <div class="d-grid">
+                        <a href="{{ url_for('trips.budget_calculator') }}" class="btn btn-light border btn-sm rounded-pill fw-semibold">
+                            <i class="bi bi-calculator me-1"></i> Calculate Custom Budget
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-4">
+        <!-- Main Details Column -->
+        <div class="col-lg-8">
+            <!-- 1. Overview Section -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h3 class="fw-bold fs-4 mb-3 border-bottom pb-2">About {{ destination.name }}</h3>
+                <p class="text-muted leading-relaxed mb-4">
+                    {{ destination.description }}
+                </p>
+
+                <!-- Things to do tags -->
+                {% if destination.things_to_do %}
+                <h5 class="fw-bold fs-6 text-dark mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Top Activities & Things To Do:</h5>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    {% for activity in destination.things_to_do %}
+                        <span class="badge bg-light text-dark border p-2 rounded-3">
+                            <i class="bi bi-arrow-right-short text-primary"></i> {{ activity }}
+                        </span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Local Cuisine -->
+                {% if destination.local_food %}
+                <h5 class="fw-bold fs-6 text-dark mb-2"><i class="bi bi-egg-fried text-warning me-2"></i>Famous Local Dishes to Try:</h5>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for food in destination.local_food %}
+                        <span class="badge bg-warning-subtle text-dark border border-warning-subtle p-2 rounded-3">
+                            🍲 {{ food }}
+                        </span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- 2. Popular Attractions Section -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" id="attractions">
+                <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                    <h3 class="fw-bold fs-4 mb-0">Popular Attractions ({{ attractions|length }})</h3>
+                    <span class="badge bg-primary-subtle text-primary">Must-Visit</span>
+                </div>
+
+                <div class="row g-3">
+                    {% for att in attractions %}
+                    <div class="col-md-6">
+                        <div class="attraction-card">
+                            <div class="card-img-wrapper" style="height: 160px;">
+                                <img src="{{ att.image }}" alt="{{ att.name }}">
+                                <div class="badge-overlay-top-left">
+                                    <span class="badge bg-dark bg-opacity-75 text-white">{{ att.category }}</span>
+                                </div>
+                                <div class="badge-overlay-top-right">
+                                    <span class="badge bg-success text-white">Entry: ₹{{ att.entry_fee }}</span>
+                                </div>
+                            </div>
+                            <div class="p-3 d-flex flex-column flex-grow-1">
+                                <h5 class="fw-bold fs-6 mb-1">{{ att.name }}</h5>
+                                <p class="text-muted small mb-2 text-truncate-2">{{ att.description }}</p>
+                                <div class="mt-auto small text-muted">
+                                    <i class="bi bi-clock me-1 text-primary"></i> {{ att.recommended_time }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- 3. Nearby Hotels -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                    <h3 class="fw-bold fs-4 mb-0">Recommended Places to Stay</h3>
+                    <a href="{{ url_for('destinations.hotels') }}" class="small text-primary text-decoration-none">View All Hotels</a>
+                </div>
+
+                <div class="row g-3">
+                    {% for hotel in hotels %}
+                    <div class="col-md-6">
+                        <div class="hotel-card">
+                            <div class="card-img-wrapper" style="height: 150px;">
+                                <img src="{{ hotel.image }}" alt="{{ hotel.name }}">
+                                <div class="badge-overlay-top-left">
+                                    <span class="badge bg-primary">{{ hotel.hotel_type }}</span>
+                                </div>
+                                <div class="badge-overlay-top-right">
+                                    <span class="rating-badge"><i class="bi bi-star-fill text-warning"></i> {{ hotel.rating }}</span>
+                                </div>
+                            </div>
+                            <div class="p-3">
+                                <h5 class="fw-bold fs-6 mb-1">{{ hotel.name }}</h5>
+                                <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1 text-danger"></i>{{ hotel.location }}</div>
+                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                    {% for fac in hotel.facilities[:3] %}
+                                        <span class="badge bg-light text-secondary border small">{{ fac }}</span>
+                                    {% endfor %}
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                    <span class="fw-bold text-success">{{ hotel.price|currency }} <small class="text-muted fw-normal">/night</small></span>
+                                    <a href="{{ url_for('destinations.hotels', q=hotel.name) }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">Details</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- 4. Nearby Restaurants -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                    <h3 class="fw-bold fs-4 mb-0">Top Dining & Cafes</h3>
+                    <a href="{{ url_for('destinations.restaurants') }}" class="small text-primary text-decoration-none">View All Restaurants</a>
+                </div>
+
+                <div class="row g-3">
+                    {% for rest in restaurants %}
+                    <div class="col-md-6">
+                        <div class="restaurant-card">
+                            <div class="card-img-wrapper" style="height: 140px;">
+                                <img src="{{ rest.image }}" alt="{{ rest.name }}">
+                                <div class="badge-overlay-top-left">
+                                    <span class="badge bg-danger">{{ rest.cuisine }}</span>
+                                </div>
+                                <div class="badge-overlay-top-right">
+                                    <span class="badge bg-dark">{{ rest.price_range }}</span>
+                                </div>
+                            </div>
+                            <div class="p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <h5 class="fw-bold fs-6 mb-0">{{ rest.name }}</h5>
+                                    <span class="rating-badge"><i class="bi bi-star-fill text-warning"></i> {{ rest.rating }}</span>
+                                </div>
+                                <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ rest.location }}</div>
+                                <div class="small text-muted">
+                                    <strong>Popular:</strong> {{ rest.popular_dishes|join(', ') }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- 5. Traveler Reviews & Feedback -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" id="reviews">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                    <div>
+                        <h3 class="fw-bold fs-4 mb-0">Traveler Reviews ({{ reviews|length }})</h3>
+                        <span class="text-muted small">Real feedback from verified travelers</span>
+                    </div>
+                    <div class="text-end">
+                        <span class="display-6 fw-bold text-primary">{{ destination.rating }}</span>
+                        <div class="text-warning small">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-half"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Review Form -->
+                <div class="p-3 bg-light rounded-4 mb-4 border border-light-subtle">
+                    <h5 class="fw-bold fs-6 mb-2">Write a Review for {{ destination.name }}</h5>
+                    {% if is_logged_in %}
+                    <form action="{{ url_for('reviews.add_review') }}" method="POST">
+                        <input type="hidden" name="destination_id" value="{{ destination._id }}">
+                        
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Your Rating</label>
+                            <select name="rating" class="form-select w-auto bg-white border">
+                                <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
+                                <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                                <option value="3">⭐⭐⭐ (3 - Average)</option>
+                                <option value="2">⭐⭐ (2 - Poor)</option>
+                                <option value="1">⭐ (1 - Terrible)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Your Experience / Review</label>
+                            <textarea name="comment" class="form-control bg-white border" rows="3" placeholder="Share your experience, tips, favorite spots..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold">
+                            <i class="bi bi-send me-1"></i> Submit Review
+                        </button>
+                    </form>
+                    {% else %}
+                    <p class="text-muted small mb-2">Please sign in to your TravelMate account to submit a rating and review.</p>
+                    <a href="{{ url_for('auth.login', next=request.url) }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Review
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- Reviews List -->
+                <div class="d-flex flex-column gap-3">
+                    {% for rev in reviews %}
+                    <div class="p-3 rounded-3 border border-light-subtle bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-circle-sm bg-primary text-white">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                                <div>
+                                    <strong class="d-block small">{{ rev.user_name }}</strong>
+                                    <span class="text-muted" style="font-size: 0.75rem;">{{ rev.created_at }}</span>
+                                </div>
+                            </div>
+                            <div class="text-warning small">
+                                {% for s in range(rev.rating) %}
+                                    <i class="bi bi-star-fill"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <p class="text-secondary small mb-0">{{ rev.comment }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Column (Weather, Map, Recommendations) -->
+        <div class="col-lg-4">
+            <!-- 1. Live Weather Widget -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-gradient-primary text-white">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-white text-primary rounded-pill px-3 py-1 fw-bold">
+                        <i class="bi bi-cloud-sun me-1"></i> Live Weather
+                    </span>
+                    <span class="small text-white-50">{{ weather.source|title }} Data</span>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between my-2">
+                    <div>
+                        <h2 class="display-5 fw-bold text-white mb-0">{{ weather.temperature }}°C</h2>
+                        <span class="text-white-50">{{ weather.condition }}</span>
+                    </div>
+                    <div class="fs-1 text-white">
+                        <i class="bi {{ weather.icon }}"></i>
+                    </div>
+                </div>
+
+                <div class="row g-2 pt-3 border-top border-white border-opacity-25 text-white-50 small text-center">
+                    <div class="col-6">
+                        <i class="bi bi-droplet-half me-1"></i> Humidity: <strong class="text-white">{{ weather.humidity }}%</strong>
+                    </div>
+                    <div class="col-6">
+                        <i class="bi bi-wind me-1"></i> Wind: <strong class="text-white">{{ weather.wind_speed }} km/h</strong>
+                    </div>
+                </div>
+
+                <!-- 5-day mini forecast -->
+                <div class="mt-3 pt-3 border-top border-white border-opacity-25">
+                    <h6 class="fw-bold small text-white mb-2">5-Day Forecast:</h6>
+                    <div class="d-flex justify-content-between text-center small">
+                        {% for f in weather.forecast[:4] %}
+                        <div>
+                            <span class="d-block text-white-50" style="font-size: 0.75rem;">{{ f.day }}</span>
+                            <i class="bi {{ f.icon }} text-warning my-1 d-block"></i>
+                            <span class="text-white fw-bold" style="font-size: 0.75rem;">{{ f.temp.split('/')[0] }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Destination Map Preview -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-map-fill text-primary me-2"></i>Map View</h5>
+                <div id="dest-map-container" style="height: 240px; border-radius: 12px;"></div>
+                <div class="mt-3 text-center">
+                    <a href="{{ url_for('destinations.map_page') }}" class="btn btn-outline-primary btn-sm rounded-pill w-100">
+                        <i class="bi bi-fullscreen me-1"></i> Open Full Interactive Map
+                    </a>
+                </div>
+            </div>
+
+            <!-- 3. Smart Recommendations -->
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-magic text-warning fs-5"></i>
+                    <h5 class="fw-bold mb-0">Smart Similar Places</h5>
+                </div>
+                <p class="text-muted small mb-3">Recommended by our rule engine based on similar activities and budget.</p>
+
+                <div class="d-flex flex-column gap-3">
+                    {% for rec in recommendations %}
+                    <a href="{{ url_for('destinations.destination_detail', id=rec._id) }}" class="d-flex gap-3 text-decoration-none text-dark p-2 rounded-3 border border-light-subtle bg-light hover-bg">
+                        <img src="{{ rec.image }}" alt="{{ rec.name }}" style="width: 70px; height: 70px; object-fit: cover; border-radius: 8px;">
+                        <div>
+                            <h6 class="fw-bold mb-1 fs-6">{{ rec.name }}</h6>
+                            <span class="small text-muted d-block"><i class="bi bi-geo-alt me-1 text-danger"></i>{{ rec.location }}</span>
+                            <span class="small text-primary fw-bold">{{ rec.budget|currency }}</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Mini map for single destination
+    if (document.getElementById("dest-map-container")) {
+        const lat = {{ destination.latitude or 22.5 }};
+        const lng = {{ destination.longitude or 79.5 }};
+        const destMap = L.map("dest-map-container").setView([lat, lng], 11);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: '&copy; OpenStreetMap',
+            maxZoom: 18
+        }).addTo(destMap);
+
+        const destIcon = L.divIcon({
+            className: "custom-leaflet-pin",
+            html: `<div class="pin-badge bg-primary text-white rounded-circle shadow d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; border: 2px solid white;">
+                    <i class="bi bi-compass-fill"></i>
+                   </div>`,
+            iconSize: [34, 34],
+            iconAnchor: [17, 34]
+        });
+
+        L.marker([lat, lng], { icon: destIcon }).addTo(destMap)
+            .bindPopup("<strong>{{ destination.name }}</strong><br>{{ destination.location }}").openPopup();
+    }
+});
+</script>
+{% endblock %}

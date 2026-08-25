@@ -1,0 +1,126 @@
+<div class="bg-dark-navy text-white py-4 border-bottom">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <a href="/admin" class="text-secondary text-decoration-none small"><i class="bi bi-arrow-left me-1"></i> Admin Dashboard</a>
+                <h1 class="fw-bold fs-2 mb-0 text-white">Manage Restaurants & Cafes</h1>
+            </div>
+            <button class="btn btn-primary rounded-pill px-4 fw-bold" data-bs-toggle="modal" data-bs-target="#addRestModal">
+                <i class="bi bi-plus-lg me-1"></i> Add Restaurant
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Restaurant</th>
+                        <th>Destination</th>
+                        <th>Cuisine</th>
+                        <th>Price Level</th>
+                        <th>Rating</th>
+                        <th>Popular Dishes</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% (restaurants  || []).forEach(function(r) { %>
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="<%= r.image  %>" alt="<%= r.name  %>" style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px;">
+                                <div>
+                                    <strong><%= r.name  %></strong>
+                                    <div class="small text-muted"><%= r.location  %></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-light text-dark border"><%= r.dest_name  %></span></td>
+                        <td><span class="badge bg-danger"><%= r.cuisine  %></span></td>
+                        <td><span class="badge bg-secondary"><%= r.price_range  %></span></td>
+                        <td><span class="badge bg-warning text-dark">★ <%= r.rating  %></span></td>
+                        <td class="small text-muted"><%= r.popular_dishes|join(', ')  %></td>
+                        <td class="text-end">
+                            <form action="/admin/restaurants/delete/<%= r._id %>" method="POST" onsubmit="return confirm('Delete this restaurant?');" class="d-inline">
+                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-2">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Restaurant Modal -->
+<div class="modal fade" id="addRestModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 bg-light rounded-top-4">
+                <h5 class="modal-title fw-bold">Add Restaurant / Cafe</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="/admin/restaurants/add" method="POST">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Restaurant Name *</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Himalayan Riverside Cafe" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Select Destination *</label>
+                        <select name="destination_id" class="form-select" required>
+                            <% (destinations  || []).forEach(function(d) { %>
+                                <option value="<%= d._id  %>"><%= d.name  %></option>
+                            <% }); %>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Location</label>
+                        <input type="text" name="location" class="form-control" placeholder="e.g. Mall Road" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Cuisine</label>
+                            <select name="cuisine" class="form-select">
+                                <option value="Indian">Indian</option>
+                                <option value="North Indian">North Indian</option>
+                                <option value="South Indian">South Indian</option>
+                                <option value="Chinese">Chinese</option>
+                                <option value="Street Food">Street Food</option>
+                                <option value="Vegetarian">Vegetarian</option>
+                                <option value="Local Cuisine" selected>Local Cuisine</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Price Level</label>
+                            <select name="price_range" class="form-select">
+                                <option value="₹">₹ (Budget)</option>
+                                <option value="₹₹" selected>₹₹ (Moderate)</option>
+                                <option value="₹₹₹">₹₹₹ (Fine Dining)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Popular Dishes (comma separated)</label>
+                        <input type="text" name="popular_dishes" class="form-control" value="Special Thali, Herbal Tea, Momos">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Image URL</label>
+                        <input type="url" name="image" class="form-control" placeholder="https://images.unsplash.com/...">
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Save Restaurant</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

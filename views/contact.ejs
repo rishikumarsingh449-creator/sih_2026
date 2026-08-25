@@ -1,0 +1,61 @@
+<div class="bg-dark-navy text-white py-4 border-bottom">
+    <div class="container">
+        <h1 class="fw-bold fs-2 mb-1 text-white">Contact & Support</h1>
+        <p class="text-secondary small mb-0">Have feedback or suggestions? We'd love to hear from you.</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-4 justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                <h4 class="fw-bold mb-4"><i class="bi bi-envelope-paper text-primary me-2"></i>Send us a Message</h4>
+                <form action="/contact" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Your Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Rahul Sharma" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Email Address</label>
+                        <input type="email" name="email" class="form-control" placeholder="name@example.com" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Subject</label>
+                        <input type="text" name="subject" class="form-control" placeholder="e.g. New Destination Suggestion" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted">Message</label>
+                        <textarea name="message" class="form-control" rows="4" placeholder="How can we help you?" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">
+                        <i class="bi bi-send me-1"></i> Submit Message
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-light h-100">
+                <h5 class="fw-bold mb-3">Student Hackathon Team</h5>
+                <p class="text-muted small mb-4">
+                    TravelMate is developed for the 3rd-Year College Internal Hackathon under the <strong>Student Innovation / Travel & Tourism</strong> track.
+                </p>
+
+                <div class="d-flex flex-column gap-3 small">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-geo-alt-fill text-danger fs-5"></i>
+                        <span>Department of Computer Science & Engineering</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-envelope-fill text-primary fs-5"></i>
+                        <span>support@travelmate.demo</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-github text-dark fs-5"></i>
+                        <span>github.com/travelmate-hackathon</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

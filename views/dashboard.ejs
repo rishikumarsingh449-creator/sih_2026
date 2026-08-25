@@ -1,0 +1,156 @@
+<div class="bg-dark-navy text-white py-5 border-bottom">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="avatar-circle-sm bg-primary text-white" style="width: 54px; height: 54px; font-size: 1.5rem;">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <div>
+                    <h1 class="fw-bold fs-3 mb-1 text-white">Welcome back, <%= user.name  %>!</h1>
+                    <span class="text-secondary small"><%= user.email  %> • Member since <%= user.created_at  %></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a href="/planner" class="btn btn-gradient-primary rounded-pill px-4 fw-bold">
+                    <i class="bi bi-magic me-1"></i> Plan New Trip
+                </a>
+                <a href="/profile" class="btn btn-outline-light rounded-pill px-3">
+                    <i class="bi bi-gear me-1"></i> Settings
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- Stat Metric Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="stat-metric-card">
+                <div class="stat-icon bg-primary-subtle text-primary">
+                    <i class="bi bi-suitcase-lg-fill"></i>
+                </div>
+                <h3 class="display-6 fw-bold text-dark mb-1"><%= stats.total_trips  %></h3>
+                <span class="text-muted small">Total Saved Trips</span>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-metric-card">
+                <div class="stat-icon bg-danger-subtle text-danger">
+                    <i class="bi bi-heart-fill"></i>
+                </div>
+                <h3 class="display-6 fw-bold text-dark mb-1"><%= stats.total_wishlist  %></h3>
+                <span class="text-muted small">Saved Wishlist Items</span>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-metric-card">
+                <div class="stat-icon bg-warning-subtle text-warning">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+                <h3 class="display-6 fw-bold text-dark mb-1"><%= stats.total_reviews  %></h3>
+                <span class="text-muted small">Reviews & Ratings Shared</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Trips Section -->
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">My Recent Trips</h4>
+            <a href="/my-trips" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                View All Trips <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <% if (trips ) { %>
+        <div class="row g-4">
+            <% (trips  || []).forEach(function(trip) { %>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle mb-1">
+                                <%= trip.status|title  %>
+                            </span>
+                            <h5 class="fw-bold fs-5 mb-0 text-dark"><%= trip.destination_name  %></h5>
+                            <span class="small text-muted"><i class="bi bi-calendar me-1"></i><%= trip.start_date  %> to <%= trip.end_date  %></span>
+                        </div>
+                        <div class="text-end">
+                            <span class="fw-bold text-primary fs-5">₹<%= Number(trip.budget).toLocaleString("en-IN") %></span>
+                            <span class="small text-muted d-block"><%= trip.travelers  %> Travelers</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        <% (trip.interests  || []).forEach(function(interest) { %>
+                            <span class="badge bg-light text-dark border small"><%= interest  %></span>
+                        <% }); %>
+                    </div>
+
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <span class="small text-muted"><i class="bi bi-list-check me-1"></i><%= trip.itinerary|length  %> Day Plan</span>
+                        <a href="/trip/<%= trip._id %>" class="btn btn-primary btn-sm rounded-pill px-3">
+                            View Itinerary
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <% }); %>
+        </div>
+        <% } else { %>
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-light">
+            <i class="bi bi-suitcase-lg text-muted display-4 mb-2"></i>
+            <h5 class="fw-bold">No trips saved yet!</h5>
+            <p class="text-muted small mb-3">Use our Smart Trip Planner to generate and save your first personalized journey.</p>
+            <div>
+                <a href="/planner" class="btn btn-primary rounded-pill px-4">
+                    <i class="bi bi-magic me-1"></i> Generate First Trip
+                </a>
+            </div>
+        </div>
+        <% } %>
+    </div>
+
+    <!-- Saved Destinations Preview -->
+    <div>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Saved Destinations</h4>
+            <a href="/wishlist" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                Full Wishlist <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <% if (fav_destinations ) { %>
+        <div class="row g-4">
+            <% (fav_destinations  || []).forEach(function(dest) { %>
+            <div class="col-lg-3 col-md-6">
+                <div class="destination-card">
+                    <div class="card-img-wrapper" style="height: 150px;">
+                        <img src="<%= dest.image  %>" alt="<%= dest.name  %>">
+                        <div class="badge-overlay-top-right">
+                            <span class="rating-badge"><i class="bi bi-star-fill text-warning"></i> <%= dest.rating  %></span>
+                        </div>
+                    </div>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <h5 class="fw-bold fs-6 mb-1"><%= dest.name  %></h5>
+                        <span class="small text-muted mb-2"><i class="bi bi-geo-alt me-1 text-danger"></i><%= dest.location  %></span>
+                        <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                            <strong class="text-primary small">₹<%= Number(dest.budget).toLocaleString("en-IN") %></strong>
+                            <a href="/destination/<%= dest._id %>" class="btn btn-sm btn-outline-primary rounded-pill px-2">View</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% }); %>
+        </div>
+        <% } else { %>
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-light">
+            <p class="text-muted small mb-0">Your wishlist is currently empty. Click the heart icon on any destination or hotel to save it!</p>
+        </div>
+        <% } %>
+    </div>
+</div>

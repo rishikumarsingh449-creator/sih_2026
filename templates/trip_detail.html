@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Trip Details – {{ trip.destination_name }} – TravelMate{% endblock %}
+
+{% block content %}
+<div class="bg-dark-navy text-white py-5 border-bottom">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <a href="{{ url_for('trips.my_trips') }}" class="text-secondary text-decoration-none small d-inline-block mb-2">
+                    <i class="bi bi-arrow-left me-1"></i> Back to My Trips
+                </a>
+                <h1 class="display-5 fw-bold text-white mb-1">{{ trip.destination_name }} Itinerary</h1>
+                <span class="text-secondary small">
+                    <i class="bi bi-calendar3 me-1"></i>{{ trip.start_date }} to {{ trip.end_date }} • 
+                    <i class="bi bi-people me-1"></i>{{ trip.travelers }} Travelers • 
+                    <i class="bi bi-cash me-1"></i>Budget: {{ trip.budget|currency }}
+                </span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-light rounded-pill px-3" onclick="window.print()">
+                    <i class="bi bi-printer me-1"></i> Print Plan
+                </button>
+                {% if destination %}
+                <a href="{{ url_for('destinations.destination_detail', id=destination._id) }}" class="btn btn-primary rounded-pill px-3">
+                    <i class="bi bi-compass me-1"></i> Destination Guide
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-4">
+        <!-- Main Itinerary Timeline -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h4 class="fw-bold mb-4"><i class="bi bi-calendar-check text-primary me-2"></i>Day-by-Day Schedule</h4>
+
+                {% if trip.itinerary %}
+                <div class="d-flex flex-column gap-3">
+                    {% for day in trip.itinerary %}
+                    <div class="timeline-day-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold fs-6 mb-0 text-dark">
+                                <span class="badge bg-primary me-2">DAY {{ day.day }}</span>
+                                {{ day.title }}
+                            </h5>
+                            {% if day.daily_estimated_cost %}
+                            <span class="small fw-bold text-muted">
+                                Daily Est: <strong class="text-primary">{{ day.daily_estimated_cost|currency }}</strong>
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex flex-column gap-2">
+                            {% for act in day.activities %}
+                            <div class="timeline-activity-item">
+                                <div class="timeline-time-badge">{{ act.time }}</div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <strong class="text-dark">{{ act.activity }}</strong>
+                                        {% if act.cost %}
+                                            <span class="badge bg-light text-dark border ms-2">{{ act.cost|currency }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="small text-muted mt-1">
+                                        <i class="bi bi-geo-alt me-1 text-danger"></i>{{ act.location }}
+                                        {% if act.type %}
+                                            <span class="badge bg-secondary-subtle text-secondary ms-2">{{ act.type }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No activities found in this itinerary.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar Summary -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Trip Specifications</h5>
+                
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Origin</span>
+                    <strong class="small">{{ trip.start_location }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Destination</span>
+                    <strong class="small">{{ trip.destination_name }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Travelers</span>
+                    <strong class="small">{{ trip.travelers }} Persons</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Total Budget</span>
+                    <strong class="small text-primary fs-6">{{ trip.budget|currency }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted small">Budget / Person</span>
+                    <strong class="small text-success">{{ (trip.budget / trip.travelers)|currency }}</strong>
+                </div>
+
+                {% if trip.interests %}
+                <div class="mb-3 pt-2 border-top">
+                    <small class="text-muted fw-bold d-block mb-2">Travel Interests:</small>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for i in trip.interests %}
+                            <span class="badge bg-light text-dark border">{{ i }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="pt-3 border-top">
+                    <form action="{{ url_for('trips.delete_trip', id=trip._id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this trip?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm w-100 rounded-pill">
+                            <i class="bi bi-trash3 me-1"></i> Delete This Trip
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

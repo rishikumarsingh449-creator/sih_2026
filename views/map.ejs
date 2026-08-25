@@ -1,0 +1,86 @@
+<div class="bg-dark-navy text-white py-4 border-bottom">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="fw-bold fs-2 mb-1 text-white">Interactive Tourism Map</h1>
+                <p class="text-secondary small mb-0">Explore destinations, hotels, local dining, and attractions powered by Leaflet.js & OpenStreetMap.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                    <i class="bi bi-geo-alt me-1"></i> OpenStreetMap Live Layer
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <!-- Map Filter Toolbar -->
+    <div class="card border-0 shadow-sm rounded-4 mb-3 p-3 bg-white">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="small fw-bold text-muted me-1">Map Layers:</span>
+                <button type="button" class="btn btn-sm btn-primary map-filter-btn active rounded-pill px-3" data-filter="all">
+                    <i class="bi bi-grid-fill me-1"></i> All Pins
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary map-filter-btn rounded-pill px-3" data-filter="destination">
+                    <i class="bi bi-compass-fill text-primary me-1"></i> Destinations
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary map-filter-btn rounded-pill px-3" data-filter="attraction">
+                    <i class="bi bi-camera-fill text-warning me-1"></i> Attractions
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary map-filter-btn rounded-pill px-3" data-filter="hotel">
+                    <i class="bi bi-building-fill text-success me-1"></i> Hotels
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary map-filter-btn rounded-pill px-3" data-filter="restaurant">
+                    <i class="bi bi-egg-fried text-danger me-1"></i> Restaurants
+                </button>
+            </div>
+
+            <!-- Quick Jump Dropdown -->
+            <div class="d-flex align-items-center gap-2">
+                <label class="small fw-bold text-muted">Jump to:</label>
+                <select id="quick_jump_select" class="form-select form-select-sm border rounded-pill" style="min-width: 150px;">
+                    <option value="">Select Destination</option>
+                    <% (destinations  || []).forEach(function(d) { %>
+                        <option value="<%= d.latitude  %>,<%= d.longitude  %>"><%= d.name  %></option>
+                    <% }); %>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet Map Container -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div id="leaflet-map-container" style="height: 580px;"></div>
+    </div>
+
+    <!-- Map Legend -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mt-3 bg-light">
+        <div class="d-flex flex-wrap justify-content-around text-center small text-muted">
+            <div><span class="badge bg-primary rounded-circle p-2 me-1"><i class="bi bi-compass-fill"></i></span> Blue: Tourist Destination</div>
+            <div><span class="badge bg-warning rounded-circle p-2 me-1"><i class="bi bi-camera-fill text-dark"></i></span> Yellow: Top Attraction</div>
+            <div><span class="badge bg-success rounded-circle p-2 me-1"><i class="bi bi-building-fill"></i></span> Green: Hotel / Resort</div>
+            <div><span class="badge bg-danger rounded-circle p-2 me-1"><i class="bi bi-egg-fried"></i></span> Red: Restaurant / Cafe</div>
+        </div>
+    </div>
+</div>
+
+
+{% block extra_js %}
+<script src="/js/map.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const jumpSelect = document.getElementById("quick_jump_select");
+    if (jumpSelect) {
+        jumpSelect.addEventListener("change", function() {
+            if (this.value && mapInstance) {
+                const parts = this.value.split(",");
+                const lat = parseFloat(parts[0]);
+                const lng = parseFloat(parts[1]);
+                mapInstance.flyTo([lat, lng], 12, { animate: true, duration: 1.5 });
+            }
+        });
+    }
+});
+</script>

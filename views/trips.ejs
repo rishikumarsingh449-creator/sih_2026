@@ -1,0 +1,74 @@
+<div class="bg-dark-navy text-white py-4 border-bottom">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="fw-bold fs-2 mb-1 text-white">My Saved Trips</h1>
+                <p class="text-secondary small mb-0">View, manage, and print your customized day-wise travel itineraries.</p>
+            </div>
+            <a href="/planner" class="btn btn-gradient-primary rounded-pill px-4 fw-bold shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i> Plan New Trip
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <% if (trips ) { %>
+    <div class="row g-4">
+        <% (trips  || []).forEach(function(trip) { %>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white h-100">
+                <div class="row g-0 h-100">
+                    <div class="col-md-5">
+                        <img src="<%= trip.dest_image  %>" alt="<%= trip.destination_name  %>" class="w-100 h-100 object-fit-cover" style="min-height: 200px;">
+                    </div>
+                    <div class="col-md-7 p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 rounded-pill small">
+                                <%= trip.status|title  %>
+                            </span>
+                            <form action="/trip/<%= trip._id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this saved trip?');">
+                                <button type="submit" class="btn btn-link text-danger p-0" title="Delete Trip">
+                                    <i class="bi bi-trash3-fill"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                        <h4 class="fw-bold fs-5 text-dark mb-1"><%= trip.destination_name  %></h4>
+                        <span class="small text-muted mb-2"><i class="bi bi-geo-alt me-1 text-danger"></i><%= trip.dest_location  %></span>
+
+                        <div class="small text-muted mb-3">
+                            <div><i class="bi bi-calendar3 me-1 text-primary"></i><strong>Dates:</strong> <%= trip.start_date  %> to <%= trip.end_date  %></div>
+                            <div><i class="bi bi-people me-1 text-primary"></i><strong>Travelers:</strong> <%= trip.travelers  %> Persons</div>
+                            <div><i class="bi bi-cash me-1 text-success"></i><strong>Budget:</strong> ₹<%= Number(trip.budget).toLocaleString("en-IN") %></div>
+                        </div>
+
+                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                            <span class="badge bg-light text-secondary border"><%= trip.itinerary|length  %> Days Plan</span>
+                            <a href="/trip/<%= trip._id %>" class="btn btn-primary btn-sm rounded-pill px-3">
+                                View Itinerary <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <% }); %>
+    </div>
+    <% } else { %>
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
+        <div class="stat-icon bg-primary-subtle text-primary mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+            <i class="bi bi-suitcase-lg"></i>
+        </div>
+        <h3 class="fw-bold mb-2">No Saved Trips Found</h3>
+        <p class="text-muted small max-w-500 mx-auto mb-4">
+            You haven't saved any travel itineraries yet. Use the Smart Trip Planner to generate a day-wise itinerary in seconds!
+        </p>
+        <div>
+            <a href="/planner" class="btn btn-gradient-primary btn-lg rounded-pill px-4 fw-bold">
+                <i class="bi bi-magic me-1"></i> Open Smart Trip Planner
+            </a>
+        </div>
+    </div>
+    <% } %>
+</div>

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard – TravelMate{% endblock %}
+
+{% block content %}
+<div class="bg-dark-navy text-white py-4 border-bottom">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-warning text-dark px-3 py-1 rounded-pill fw-bold mb-1">
+                    <i class="bi bi-shield-lock-fill me-1"></i> Administrator Control Panel
+                </span>
+                <h1 class="fw-bold fs-2 mb-0 text-white">Admin Dashboard</h1>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('admin.destinations_list') }}" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                    Manage Data
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- Admin Navigation Bar -->
+    <div class="card border-0 shadow-sm rounded-4 p-2 mb-4 bg-white">
+        <div class="nav nav-pills d-flex flex-wrap gap-1">
+            <a class="nav-link active rounded-pill" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2 me-1"></i>Overview</a>
+            <a class="nav-link text-dark rounded-pill" href="{{ url_for('admin.destinations_list') }}"><i class="bi bi-compass me-1"></i>Destinations</a>
+            <a class="nav-link text-dark rounded-pill" href="{{ url_for('admin.hotels_list') }}"><i class="bi bi-building me-1"></i>Hotels</a>
+            <a class="nav-link text-dark rounded-pill" href="{{ url_for('admin.restaurants_list') }}"><i class="bi bi-egg-fried me-1"></i>Restaurants</a>
+            <a class="nav-link text-dark rounded-pill" href="{{ url_for('admin.attractions_list') }}"><i class="bi bi-camera me-1"></i>Attractions</a>
+            <a class="nav-link text-dark rounded-pill" href="{{ url_for('admin.users_list') }}"><i class="bi bi-people me-1"></i>Users</a>
+            <a class="nav-link text-dark rounded-pill" href="{{ url_for('admin.reviews_list') }}"><i class="bi bi-star me-1"></i>Reviews</a>
+        </div>
+    </div>
+
+    <!-- Admin Statistics Metrics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-metric-card border-top border-primary border-3">
+                <div class="stat-icon bg-primary-subtle text-primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark">{{ stats.total_users }}</h3>
+                <span class="small text-muted">Total Users</span>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-metric-card border-top border-info border-3">
+                <div class="stat-icon bg-info-subtle text-info">
+                    <i class="bi bi-compass-fill"></i>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark">{{ stats.total_destinations }}</h3>
+                <span class="small text-muted">Destinations</span>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-metric-card border-top border-success border-3">
+                <div class="stat-icon bg-success-subtle text-success">
+                    <i class="bi bi-suitcase-lg-fill"></i>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark">{{ stats.total_trips }}</h3>
+                <span class="small text-muted">Trips Planned</span>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-metric-card border-top border-warning border-3">
+                <div class="stat-icon bg-warning-subtle text-warning">
+                    <i class="bi bi-building-fill"></i>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark">{{ stats.total_hotels }}</h3>
+                <span class="small text-muted">Hotels</span>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-metric-card border-top border-danger border-3">
+                <div class="stat-icon bg-danger-subtle text-danger">
+                    <i class="bi bi-egg-fried"></i>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark">{{ stats.total_restaurants }}</h3>
+                <span class="small text-muted">Restaurants</span>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="stat-metric-card border-top border-secondary border-3">
+                <div class="stat-icon bg-secondary-subtle text-dark">
+                    <i class="bi bi-chat-heart-fill"></i>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark">{{ stats.total_reviews }}</h3>
+                <span class="small text-muted">Reviews</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Overview Tables -->
+    <div class="row g-4">
+        <!-- Recent Users -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-person-check text-primary me-2"></i>Recent Users</h5>
+                    <a href="{{ url_for('admin.users_list') }}" class="small text-primary text-decoration-none">Manage Users</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle small mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in recent_users %}
+                            <tr>
+                                <td><strong>{{ u.name }}</strong></td>
+                                <td class="text-muted">{{ u.email }}</td>
+                                <td><span class="badge {% if u.role == 'admin' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ u.role }}</span></td>
+                                <td>
+                                    {% if u.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Disabled</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Reviews Moderation -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-chat-square-text text-warning me-2"></i>Recent Reviews</h5>
+                    <a href="{{ url_for('admin.reviews_list') }}" class="small text-primary text-decoration-none">Moderate All</a>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    {% for r in recent_reviews %}
+                    <div class="p-2 rounded bg-light border border-light-subtle small d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ r.user_name }}</strong> • <span class="text-warning">★ {{ r.rating }}</span>
+                            <div class="text-muted text-truncate" style="max-width: 320px;">{{ r.comment }}</div>
+                        </div>
+                        <form action="{{ url_for('admin.review_delete', id=r._id) }}" method="POST" onsubmit="return confirm('Delete this review?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm p-1 px-2" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

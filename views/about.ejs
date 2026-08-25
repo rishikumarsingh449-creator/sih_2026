@@ -1,0 +1,113 @@
+<div class="bg-dark-navy text-white py-5 border-bottom">
+    <div class="container">
+        <div class="badge bg-primary text-white px-3 py-1 rounded-pill fw-bold mb-2">
+            <i class="bi bi-info-circle-fill me-1"></i> Hackathon Project Overview
+        </div>
+        <h1 class="display-5 fw-bold text-white mb-2">About TravelMate</h1>
+        <p class="text-secondary lead fs-6 mb-0">3rd-Year Student Innovation Web Application for Centralized Travel Planning & Discovery.</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-4 mb-5">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <h4 class="fw-bold text-primary mb-3"><i class="bi bi-exclamation-triangle-fill me-2 text-warning"></i>The Problem Statement</h4>
+                <p class="text-muted leading-relaxed mb-3">
+                    Modern travelers and students face high friction having to navigate between 6 to 8 disconnected websites to research destinations, look up attractions, check weather forecasts, estimate accommodation costs, generate day-wise schedules, and calculate budgets.
+                </p>
+                <p class="text-muted leading-relaxed mb-0">
+                    This fragmented process is stressful, time-consuming, and often leads to budget overruns and disorganized travel experiences.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <h4 class="fw-bold text-success mb-3"><i class="bi bi-check-circle-fill me-2 text-success"></i>The TravelMate Solution</h4>
+                <p class="text-muted leading-relaxed mb-3">
+                    TravelMate solves this by unifying the entire travel lifecycle into a single, intuitive platform:
+                </p>
+                <div class="d-flex flex-wrap gap-2 fw-semibold text-dark">
+                    <span class="badge bg-primary-subtle text-primary border p-2">1. Discover</span>
+                    <span class="badge bg-primary-subtle text-primary border p-2">2. Plan</span>
+                    <span class="badge bg-primary-subtle text-primary border p-2">3. Calculate</span>
+                    <span class="badge bg-primary-subtle text-primary border p-2">4. Explore</span>
+                    <span class="badge bg-primary-subtle text-primary border p-2">5. Save</span>
+                    <span class="badge bg-success-subtle text-success border p-2">6. Travel</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technology Stack Explanation -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-5 bg-white">
+        <h3 class="fw-bold fs-3 mb-4 text-center">Technology Stack Justification</h3>
+        
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="p-3 bg-light rounded-4 h-100 border">
+                    <h5 class="fw-bold fs-6 text-primary"><i class="bi bi-filetype-py me-2"></i>Python + Flask</h5>
+                    <p class="text-muted small mb-0">
+                        Lightweight, modular microframework with clean Blueprints, making the codebase maintainable, fast, and easy for 3rd-year students to explain.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="p-3 bg-light rounded-4 h-100 border">
+                    <h5 class="fw-bold fs-6 text-success"><i class="bi bi-database me-2"></i>MongoDB + PyMongo</h5>
+                    <p class="text-muted small mb-0">
+                        NoSQL document store with flexible JSON structures ideal for storing varied travel attributes, hotel facilities, itineraries, and ratings.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="p-3 bg-light rounded-4 h-100 border">
+                    <h5 class="fw-bold fs-6 text-warning"><i class="bi bi-bootstrap me-2"></i>Bootstrap 5</h5>
+                    <p class="text-muted small mb-0">
+                        Modern responsive grid, mobile-first design, accessible components, and custom CSS variables for rapid, clean styling.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="p-3 bg-light rounded-4 h-100 border">
+                    <h5 class="fw-bold fs-6 text-info"><i class="bi bi-map me-2"></i>Leaflet + OpenStreetMap</h5>
+                    <p class="text-muted small mb-0">
+                        Open-source mapping stack providing smooth interactive map markers and popups without expensive paid map API dependencies.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Architecture Diagram Representation -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-dark-navy text-white text-center">
+        <h4 class="fw-bold text-white mb-4">System Architecture</h4>
+        <div class="p-4 bg-navy-light rounded-4 text-start font-monospace text-warning small overflow-auto">
+<pre class="mb-0 text-light">
+             [ USER / BROWSER ]
+                     │
+                     ▼
+           [ HTML5 + CSS3 + Bootstrap 5 ]
+                     │
+                     ▼
+          [ JavaScript Interactions ]
+        (Budget Calc, Leaflet Maps, Wishlist)
+                     │
+                     ▼
+            [ Python Flask Backend ]
+     ┌───────────────┼───────────────┐
+     ▼               ▼               ▼
+[ Auth & Admin ] [ Rule Engine ] [ Weather API ]
+     │               │               │
+     └───────────────┼───────────────┘
+                     ▼
+          [ MongoDB Document Store ]
+   (Users, Destinations, Hotels, Trips, Reviews)
+</pre>
+        </div>
+    </div>
+</div>

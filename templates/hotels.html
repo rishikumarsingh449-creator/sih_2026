@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Hotels & Stays – TravelMate{% endblock %}
+
+{% block content %}
+<div class="bg-dark-navy text-white py-4 border-bottom">
+    <div class="container">
+        <h1 class="fw-bold fs-2 mb-1 text-white">Find Hotels & Stays</h1>
+        <p class="text-secondary small mb-0">Discover top budget stays, hostels, luxury resorts, and homestays.</p>
+    </div>
+</div>
+
+<div class="container py-4">
+    <!-- Filter Bar -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form action="{{ url_for('destinations.hotels') }}" method="GET" class="row g-3">
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label small fw-bold text-muted">Search Hotel / Location</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-search text-primary"></i></span>
+                        <input type="text" name="q" class="form-control bg-light border-0" placeholder="e.g. Manali, Resort, Palace..." value="{{ search }}">
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small fw-bold text-muted">Hotel Type</label>
+                    <select name="type" class="form-select bg-light border-0">
+                        <option value="All" {% if not selected_type or selected_type == 'All' %}selected{% endif %}>All Types</option>
+                        {% for t in hotel_types %}
+                            <option value="{{ t }}" {% if selected_type == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small fw-bold text-muted">Max Price / Night</label>
+                    <select name="price" class="form-select bg-light border-0">
+                        <option value="" {% if not max_price %}selected{% endif %}>Any Price</option>
+                        <option value="1500" {% if max_price == '1500' %}selected{% endif %}>Under ₹1,500</option>
+                        <option value="3500" {% if max_price == '3500' %}selected{% endif %}>Under ₹3,500</option>
+                        <option value="6000" {% if max_price == '6000' %}selected{% endif %}>Under ₹6,000</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-6 d-grid">
+                    <label class="form-label small fw-bold text-muted d-none d-lg-block">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary rounded-3">
+                        <i class="bi bi-filter me-1"></i> Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hotels Grid -->
+    <div class="row g-4">
+        {% for hotel in hotels %}
+        <div class="col-lg-4 col-md-6">
+            <div class="hotel-card">
+                <div class="card-img-wrapper">
+                    <img src="{{ hotel.image }}" alt="{{ hotel.name }}" loading="lazy">
+                    <div class="badge-overlay-top-left">
+                        <span class="badge bg-primary px-2 py-1">{{ hotel.hotel_type }}</span>
+                    </div>
+                    <div class="badge-overlay-top-right">
+                        <button class="btn-wishlist-toggle {% if hotel._id|string in wishlist_hotel_ids %}active{% endif %}" 
+                                data-item-id="{{ hotel._id }}" 
+                                data-item-type="hotel" 
+                                title="Save Hotel">
+                            <i class="bi {% if hotel._id|string in wishlist_hotel_ids %}bi-heart-fill text-danger{% else %}bi-heart{% endif %}"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 d-flex flex-column flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small text-muted"><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ hotel.location }}</span>
+                        <span class="rating-badge"><i class="bi bi-star-fill text-warning"></i> {{ hotel.rating }}</span>
+                    </div>
+
+                    <h4 class="fw-bold mb-2 fs-5 text-dark">{{ hotel.name }}</h4>
+                    <span class="badge bg-light text-secondary border mb-3 w-fit">{{ hotel.dest_name }}</span>
+
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        {% for fac in hotel.facilities %}
+                            <span class="badge bg-light text-dark border small">{{ fac }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted small d-block">Starting from</span>
+                            <span class="fw-bold text-success fs-5">{{ hotel.price|currency }}</span>
+                            <small class="text-muted">/ night</small>
+                        </div>
+                        <button class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#inquireModal{{ hotel._id }}">
+                            Inquire Stay
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inquiry Modal -->
+            <div class="modal fade" id="inquireModal{{ hotel._id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content rounded-4 border-0 shadow">
+                        <div class="modal-header border-0 bg-light rounded-top-4">
+                            <h5 class="modal-title fw-bold">Inquire Stay at {{ hotel.name }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-4">
+                            <div class="d-flex gap-3 mb-3">
+                                <img src="{{ hotel.image }}" alt="{{ hotel.name }}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
+                                <div>
+                                    <h6 class="fw-bold mb-1">{{ hotel.name }}</h6>
+                                    <div class="small text-muted"><i class="bi bi-geo-alt me-1 text-danger"></i>{{ hotel.location }}</div>
+                                    <div class="fw-bold text-success mt-1">{{ hotel.price|currency }} / night</div>
+                                </div>
+                            </div>
+                            <form onsubmit="event.preventDefault(); alert('Demo: Booking inquiry sent to ' + '{{ hotel.name }}' + '!'); bootstrap.Modal.getInstance(this.closest('.modal')).hide();">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Your Name</label>
+                                    <input type="text" class="form-control" value="{{ current_user_name or '' }}" placeholder="Enter full name" required>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold">Check-in</label>
+                                        <input type="date" class="form-control" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold">Guests</label>
+                                        <input type="number" class="form-control" value="2" min="1" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold">
+                                    Send Booking Inquiry
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Travel Green – Responsible & Sustainable Tourism – TravelMate{% endblock %}
+
+{% block content %}
+<div class="bg-dark-navy text-white py-5 border-bottom">
+    <div class="container">
+        <div class="badge bg-success text-white px-3 py-1 rounded-pill fw-bold mb-2">
+            <i class="bi bi-leaf-fill me-1"></i> Sustainable Tourism
+        </div>
+        <h1 class="display-5 fw-bold text-white mb-2">Travel Green with TravelMate</h1>
+        <p class="text-secondary lead fs-6 mb-0">Empowering conscious travelers to protect natural ecosystems, minimize plastic waste, and support local communities.</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- Green Travel Principles -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-5 bg-white">
+        <h3 class="fw-bold fs-3 mb-4 text-center">8 Principles of Responsible Tourism</h3>
+        
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="p-3 bg-light rounded-4 h-100 border border-light-subtle">
+                    <div class="text-success fs-3 mb-2"><i class="bi bi-droplet-slash"></i></div>
+                    <h5 class="fw-bold fs-6">1. Say No to Single-Use Plastic</h5>
+                    <p class="text-muted small mb-0">Carry a refillable steel flask. Avoid buying disposable plastic bottles and polybags on mountain trails.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="p-3 bg-light rounded-4 h-100 border border-light-subtle">
+                    <div class="text-success fs-3 mb-2"><i class="bi bi-trash3"></i></div>
+                    <h5 class="fw-bold fs-6">2. Leave No Trace Behind</h5>
+                    <p class="text-muted small mb-0">Always bring your dry trash back from high-altitude treks and beaches to authorized disposal bins.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="p-3 bg-light rounded-4 h-100 border border-light-subtle">
+                    <div class="text-success fs-3 mb-2"><i class="bi bi-shop"></i></div>
+                    <h5 class="fw-bold fs-6">3. Support Local Crafts & Food</h5>
+                    <p class="text-muted small mb-0">Buy souvenirs directly from village weavers, potters, and eat at indigenous family-run eateries.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="p-3 bg-light rounded-4 h-100 border border-light-subtle">
+                    <div class="text-success fs-3 mb-2"><i class="bi bi-bicycle"></i></div>
+                    <h5 class="fw-bold fs-6">4. Choose Low-Carbon Transit</h5>
+                    <p class="text-muted small mb-0">Walk, cycle, or take shared electric buses and trains instead of renting individual private cars.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Eco-Score Leaderboard -->
+    <div>
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <span class="text-success fw-bold text-uppercase small">Destination Eco Index</span>
+                <h3 class="fw-bold fs-4 mb-0">Eco-Score Leaderboard</h3>
+                <p class="text-muted small mb-0">Evaluated on forest cover, clean energy usage, waste management, and wildlife conservation policies.</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for dest in eco_destinations %}
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="{{ dest.image }}" alt="{{ dest.name }}" style="width: 70px; height: 70px; object-fit: cover; border-radius: 12px;">
+                            <div>
+                                <h5 class="fw-bold fs-5 mb-0 text-dark">{{ dest.name }}</h5>
+                                <span class="small text-muted"><i class="bi bi-geo-alt me-1 text-danger"></i>{{ dest.location }}</span>
+                            </div>
+                        </div>
+
+                        <div class="text-end">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fs-6 fw-bold">
+                                <i class="bi bi-leaf-fill me-1"></i> {{ dest.eco_score }}/100
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ dest.eco_score }}%;" aria-valuenow="{{ dest.eco_score }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+
+                    <p class="text-muted small mb-3">
+                        {{ dest.description|truncate(120) }}
+                    </p>
+
+                    <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="small text-success fw-bold"><i class="bi bi-shield-check me-1"></i>Eco-Certified Region</span>
+                        <a href="{{ url_for('destinations.destination_detail', id=dest._id) }}" class="btn btn-outline-success btn-sm rounded-pill px-3">
+                            View Green Guide
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

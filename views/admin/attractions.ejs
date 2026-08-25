@@ -1,0 +1,116 @@
+<div class="bg-dark-navy text-white py-4 border-bottom">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <a href="/admin" class="text-secondary text-decoration-none small"><i class="bi bi-arrow-left me-1"></i> Admin Dashboard</a>
+                <h1 class="fw-bold fs-2 mb-0 text-white">Manage Attractions</h1>
+            </div>
+            <button class="btn btn-primary rounded-pill px-4 fw-bold" data-bs-toggle="modal" data-bs-target="#addAttModal">
+                <i class="bi bi-plus-lg me-1"></i> Add Attraction
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Attraction</th>
+                        <th>Destination</th>
+                        <th>Category</th>
+                        <th>Entry Fee</th>
+                        <th>Time Required</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% (attractions  || []).forEach(function(a) { %>
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="<%= a.image  %>" alt="<%= a.name  %>" style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px;">
+                                <strong><%= a.name  %></strong>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-light text-dark border"><%= a.dest_name  %></span></td>
+                        <td><span class="badge bg-primary-subtle text-primary"><%= a.category  %></span></td>
+                        <td><span class="badge bg-success">₹<%= a.entry_fee  %></span></td>
+                        <td class="small text-muted"><%= a.recommended_time  %></td>
+                        <td class="text-end">
+                            <form action="/admin/attractions/delete/<%= a._id %>" method="POST" onsubmit="return confirm('Delete this attraction?');" class="d-inline">
+                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-2">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Attraction Modal -->
+<div class="modal fade" id="addAttModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 bg-light rounded-top-4">
+                <h5 class="modal-title fw-bold">Add Tourist Attraction</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="/admin/attractions/add" method="POST">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Attraction Name *</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Solang Valley" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Select Destination *</label>
+                        <select name="destination_id" class="form-select" required>
+                            <% (destinations  || []).forEach(function(d) { %>
+                                <option value="<%= d._id  %>"><%= d.name  %></option>
+                            <% }); %>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Description *</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="Brief description..." required></textarea>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Category</label>
+                            <select name="category" class="form-select">
+                                <option value="Adventure">Adventure</option>
+                                <option value="Historical">Historical</option>
+                                <option value="Nature" selected>Nature</option>
+                                <option value="Religious">Religious</option>
+                                <option value="Beach">Beach</option>
+                                <option value="Wildlife">Wildlife</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold">Entry Fee (₹)</label>
+                            <input type="number" name="entry_fee" class="form-control" value="50">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Time Required</label>
+                        <input type="text" name="recommended_time" class="form-control" value="2-3 Hours">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Image URL</label>
+                        <input type="url" name="image" class="form-control" placeholder="https://images.unsplash.com/...">
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Save Attraction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
