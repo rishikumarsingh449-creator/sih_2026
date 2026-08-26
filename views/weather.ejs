@@ -14,7 +14,7 @@
                     <label class="form-label small fw-bold text-muted">Select or Search City / Destination</label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-0"><i class="bi bi-geo-alt text-primary"></i></span>
-                        <input type="text" name="city" class="form-control bg-light border-0" placeholder="e.g. Manali, Goa, Jaipur, Darjeeling..." value="<%= city  %>">
+                        <input type="text" name="city" class="form-control bg-light border-0" placeholder="e.g. Manali, Goa, Jaipur, Darjeeling..." value="<%= typeof city !== 'undefined' ? city : '' %>">
                     </div>
                 </div>
                 <div class="col-lg-4 col-md-4 d-grid">
@@ -27,9 +27,9 @@
 
             <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
                 <span class="small text-muted fw-bold">Quick Checks:</span>
-                <% (destinations[:6]  || []).forEach(function(d) { %>
-                    <a href="<%= url_for('destinations.weather_page', city=d.name)  %>" class="badge bg-light text-dark text-decoration-none border py-2 px-3">
-                        <%= d.name  %>
+                <% ((destinations || []).slice(0, 6)).forEach(function(d) { %>
+                    <a href="/weather?city=<%= encodeURIComponent(d.name) %>" class="badge bg-light text-dark text-decoration-none border py-2 px-3">
+                        <%= d.name %>
                     </a>
                 <% }); %>
             </div>
@@ -37,23 +37,24 @@
     </div>
 
     <!-- Weather Display Card -->
+    <% if (weather) { %>
     <div class="row g-4">
         <div class="col-lg-6">
             <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-gradient-primary text-white h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="badge bg-white text-primary rounded-pill px-3 py-1 fw-bold">
-                        <i class="bi bi-geo-alt-fill me-1"></i> <%= city|title  %>
+                        <i class="bi bi-geo-alt-fill me-1"></i> <%= typeof city !== 'undefined' ? city : (current_dest ? current_dest.name : 'India') %>
                     </span>
-                    <span class="badge bg-white bg-opacity-25 text-white"><%= weather.source|title  %> Forecast</span>
+                    <span class="badge bg-white bg-opacity-25 text-white"><%= weather.source ? (weather.source.charAt(0).toUpperCase() + weather.source.slice(1)) : 'Live' %> Forecast</span>
                 </div>
 
                 <div class="d-flex align-items-center justify-content-between my-4">
                     <div>
-                        <h2 class="display-3 fw-bold text-white mb-0"><%= weather.temperature  %>°C</h2>
-                        <h4 class="text-white-50 fs-5 mt-1"><%= weather.condition  %></h4>
+                        <h2 class="display-3 fw-bold text-white mb-0"><%= weather.temperature %>°C</h2>
+                        <h4 class="text-white-50 fs-5 mt-1"><%= weather.condition %></h4>
                     </div>
                     <div style="font-size: 5rem;" class="text-warning">
-                        <i class="bi <%= weather.icon  %>"></i>
+                        <i class="bi <%= weather.icon %>"></i>
                     </div>
                 </div>
 
@@ -62,14 +63,14 @@
                         <div class="p-3 bg-white bg-opacity-10 rounded-3">
                             <i class="bi bi-droplet-half fs-4 text-white d-block mb-1"></i>
                             <span class="text-white-50 small d-block">Humidity</span>
-                            <strong class="fs-5 text-white"><%= weather.humidity  %>%</strong>
+                            <strong class="fs-5 text-white"><%= weather.humidity %>%</strong>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="p-3 bg-white bg-opacity-10 rounded-3">
                             <i class="bi bi-wind fs-4 text-white d-block mb-1"></i>
                             <span class="text-white-50 small d-block">Wind Speed</span>
-                            <strong class="fs-5 text-white"><%= weather.wind_speed  %> km/h</strong>
+                            <strong class="fs-5 text-white"><%= weather.wind_speed %> km/h</strong>
                         </div>
                     </div>
                 </div>
@@ -84,16 +85,16 @@
                 </h5>
 
                 <div class="d-flex flex-column gap-2">
-                    <% (weather.forecast  || []).forEach(function(f) { %>
+                    <% (weather.forecast || []).forEach(function(f) { %>
                     <div class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light border border-light-subtle">
                         <div class="d-flex align-items-center gap-3">
-                            <i class="bi <%= f.icon  %> fs-4 text-warning"></i>
+                            <i class="bi <%= f.icon %> fs-4 text-warning"></i>
                             <div>
-                                <strong class="d-block small"><%= f.day  %></strong>
-                                <span class="text-muted" style="font-size: 0.8rem;"><%= f.condition  %></span>
+                                <strong class="d-block small"><%= f.day %></strong>
+                                <span class="text-muted" style="font-size: 0.8rem;"><%= f.condition %></span>
                             </div>
                         </div>
-                        <span class="fw-bold text-dark fs-6"><%= f.temp  %></span>
+                        <span class="fw-bold text-dark fs-6"><%= f.temp %></span>
                     </div>
                     <% }); %>
                 </div>
@@ -102,13 +103,13 @@
             <!-- Weather Travel Tips -->
             <div class="card border-0 shadow-sm rounded-4 p-4 bg-light">
                 <h5 class="fw-bold fs-6 mb-2">
-                    <i class="bi bi-lightbulb-fill text-warning me-2"></i>Packing Recommendation for <%= city|title  %>
+                    <i class="bi bi-lightbulb-fill text-warning me-2"></i>Packing Recommendation for <%= typeof city !== 'undefined' ? city : (current_dest ? current_dest.name : 'Your Trip') %>
                 </h5>
-                <% if (weather.temperature < 18 ) { %>
+                <% if (weather.temperature < 18) { %>
                     <p class="text-muted small mb-0">
                         🧥 <strong>Cool / Mountain Weather:</strong> Pack warm fleece jackets, thermals, woollen socks, and moisturizer for pleasant chilly evenings.
                     </p>
-                <% } else if (weather.temperature > 28 ) { %>
+                <% } else if (weather.temperature > 28) { %>
                     <p class="text-muted small mb-0">
                         👕 <strong>Warm / Tropical Weather:</strong> Light breathable cotton wear, UV sunglasses, sunscreen lotion, and a reusable water bottle are recommended.
                     </p>
@@ -120,4 +121,5 @@
             </div>
         </div>
     </div>
+    <% } %>
 </div>

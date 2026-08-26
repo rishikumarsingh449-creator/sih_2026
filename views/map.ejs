@@ -42,8 +42,8 @@
                 <label class="small fw-bold text-muted">Jump to:</label>
                 <select id="quick_jump_select" class="form-select form-select-sm border rounded-pill" style="min-width: 150px;">
                     <option value="">Select Destination</option>
-                    <% (destinations  || []).forEach(function(d) { %>
-                        <option value="<%= d.latitude  %>,<%= d.longitude  %>"><%= d.name  %></option>
+                    <% (destinations || []).forEach(function(d) { %>
+                        <option value="<%= d.latitude %>,<%= d.longitude %>"><%= d.name %></option>
                     <% }); %>
                 </select>
             </div>
@@ -66,15 +66,13 @@
     </div>
 </div>
 
-
-{% block extra_js %}
 <script src="/js/map.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
     const jumpSelect = document.getElementById("quick_jump_select");
     if (jumpSelect) {
         jumpSelect.addEventListener("change", function() {
-            if (this.value && mapInstance) {
+            if (this.value && typeof mapInstance !== "undefined" && mapInstance) {
                 const parts = this.value.split(",");
                 const lat = parseFloat(parts[0]);
                 const lng = parseFloat(parts[1]);

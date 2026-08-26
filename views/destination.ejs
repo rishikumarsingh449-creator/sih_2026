@@ -1,39 +1,39 @@
 <!-- Destination Header Hero -->
-<div class="position-relative bg-dark text-white py-5" style="background: linear-gradient(rgba(11, 19, 43, 0.7), rgba(11, 19, 43, 0.85)), url('<%= destination.image  %>') center/cover no-repeat;">
+<div class="position-relative bg-dark text-white py-5" style="background: linear-gradient(rgba(11, 19, 43, 0.7), rgba(11, 19, 43, 0.85)), url('<%= destination.image %>') center/cover no-repeat;">
     <div class="container py-4">
         <div class="row align-items-center">
             <div class="col-lg-8">
                 <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill">
-                        <i class="bi bi-geo-alt-fill me-1"></i> <%= destination.location  %>
+                        <i class="bi bi-geo-alt-fill me-1"></i> <%= destination.location %>
                     </span>
                     <span class="eco-score-badge bg-white">
-                        <i class="bi bi-leaf-fill text-success"></i> Eco-Score: <%= destination.eco_score  %>/100
+                        <i class="bi bi-leaf-fill text-success"></i> Eco-Score: <%= destination.eco_score %>/100
                     </span>
                     <span class="rating-badge">
-                        <i class="bi bi-star-fill text-warning"></i> <%= destination.rating  %> / 5.0
+                        <i class="bi bi-star-fill text-warning"></i> <%= destination.rating %> / 5.0
                     </span>
                 </div>
 
-                <h1 class="display-4 fw-bold text-white mb-3"><%= destination.name  %></h1>
+                <h1 class="display-4 fw-bold text-white mb-3"><%= destination.name %></h1>
                 
                 <div class="d-flex flex-wrap gap-2 mb-4">
-                    <% (destination.category  || []).forEach(function(cat) { %>
+                    <% (Array.isArray(destination.category) ? destination.category : (destination.category ? [destination.category] : [])).forEach(function(cat) { %>
                         <span class="badge bg-light bg-opacity-25 text-white border border-light border-opacity-25 px-3 py-2 rounded-pill">
-                            <%= cat  %>
+                            <%= cat %>
                         </span>
                     <% }); %>
                 </div>
 
                 <div class="d-flex flex-wrap gap-3">
                     <a href="/planner?destination_id=<%= destination._id %>" class="btn btn-gradient-primary btn-lg rounded-pill px-4 fw-bold shadow">
-                        <i class="bi bi-magic me-2"></i> Plan Trip to <%= destination.name  %>
+                        <i class="bi bi-magic me-1"></i> Plan Trip to <%= destination.name %>
                     </a>
-                    <button class="btn btn-outline-light btn-lg rounded-pill px-4 btn-wishlist-toggle <% if (is_in_wishlist ) { %>active<% } %>" 
-                            data-item-id="<%= destination._id  %>" 
+                    <button class="btn btn-outline-light btn-lg rounded-pill px-4 btn-wishlist-toggle <% if (typeof is_in_wishlist !== 'undefined' && is_in_wishlist) { %>active<% } %>" 
+                            data-item-id="<%= destination._id %>" 
                             data-item-type="destination">
-                        <i class="bi <% if (is_in_wishlist ) { %>bi-heart-fill text-danger<% } else { %>bi-heart<% } %> me-1"></i> 
-                        <span><% if (is_in_wishlist ) { %>Saved in Wishlist<% } else { %>Save to Wishlist<% } %></span>
+                        <i class="bi <% if (typeof is_in_wishlist !== 'undefined' && is_in_wishlist) { %>bi-heart-fill text-danger<% } else { %>bi-heart<% } %> me-1"></i> 
+                        <span><% if (typeof is_in_wishlist !== 'undefined' && is_in_wishlist) { %>Saved in Wishlist<% } else { %>Save to Wishlist<% } %></span>
                     </button>
                 </div>
             </div>
@@ -44,15 +44,15 @@
                     <h5 class="fw-bold mb-3 border-bottom pb-2">Quick Trip Summary</h5>
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted small"><i class="bi bi-calendar-event me-2 text-primary"></i>Best Time</span>
-                        <strong class="small"><%= destination.best_time  %></strong>
+                        <strong class="small"><%= destination.best_time || 'October to March' %></strong>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted small"><i class="bi bi-clock-history me-2 text-warning"></i>Ideal Duration</span>
-                        <strong class="small"><%= destination.recommended_duration  %></strong>
+                        <strong class="small"><%= destination.recommended_duration || '3 to 4 Days' %></strong>
                     </div>
                     <div class="d-flex justify-content-between mb-3">
                         <span class="text-muted small"><i class="bi bi-cash-coin me-2 text-success"></i>Approx Budget</span>
-                        <strong class="small text-primary fs-6">₹<%= Number(destination.budget).toLocaleString("en-IN") %></strong>
+                        <strong class="small text-primary fs-6">₹<%= Number(destination.budget || 8000).toLocaleString("en-IN") %></strong>
                     </div>
                     <div class="d-grid">
                         <a href="/budget" class="btn btn-light border btn-sm rounded-pill fw-semibold">
@@ -71,30 +71,61 @@
         <div class="col-lg-8">
             <!-- 1. Overview Section -->
             <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-                <h3 class="fw-bold fs-4 mb-3 border-bottom pb-2">About <%= destination.name  %></h3>
+                <h3 class="fw-bold fs-4 mb-3 border-bottom pb-2">About <%= destination.name %></h3>
                 <p class="text-muted leading-relaxed mb-4">
-                    <%= destination.description  %>
+                    <%= destination.description %>
                 </p>
 
                 <!-- Things to do tags -->
-                <% if (destination.things_to_do ) { %>
+                <% if (destination.things_to_do && destination.things_to_do.length) { %>
                 <h5 class="fw-bold fs-6 text-dark mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Top Activities & Things To Do:</h5>
                 <div class="d-flex flex-wrap gap-2 mb-4">
-                    <% (destination.things_to_do  || []).forEach(function(activity) { %>
+                    <% (Array.isArray(destination.things_to_do) ? destination.things_to_do : [destination.things_to_do]).forEach(function(activity) { %>
                         <span class="badge bg-light text-dark border p-2 rounded-3">
-                            <i class="bi bi-arrow-right-short text-primary"></i> <%= activity  %>
+                            <i class="bi bi-arrow-right-short text-primary"></i> <%= activity %>
                         </span>
                     <% }); %>
                 </div>
                 <% } %>
 
+                <!-- AI Destination Intelligence Card -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-gradient bg-light border-start border-4 border-primary">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-primary-gradient px-3 py-1 rounded-pill">
+                                <i class="bi bi-stars me-1"></i> AI Destination Intelligence
+                            </span>
+                        </div>
+                        <span class="badge bg-success-subtle text-success small border border-success-subtle">95% Traveler Satisfaction</span>
+                    </div>
+
+                    <p class="small text-dark mb-3">
+                        🤖 <strong>AI Summary:</strong> <%= destination.name %> is celebrated for its scenic vistas, authentic local delicacies, and vibrant culture. Best visited during <strong><%= destination.best_time || 'October to March' %></strong> with an ideal vacation duration of <strong><%= destination.recommended_duration || '3 to 5 Days' %></strong>.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill btn-ask-ai" data-destination="<%= destination.name %>" data-topic="itinerary">
+                            <i class="bi bi-magic me-1"></i> AI Itinerary for <%= destination.name %>
+                        </button>
+                        <a href="/ai-packing?destination=<%= encodeURIComponent(destination.name) %>" class="btn btn-sm btn-outline-info rounded-pill">
+                            <i class="bi bi-bag-check me-1"></i> Packing Checklist
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-warning text-dark rounded-pill btn-ask-ai" data-destination="<%= destination.name %>" data-topic="food">
+                            <i class="bi bi-egg-fried me-1"></i> Ask AI Top Foods
+                        </button>
+                        <a href="/planner?destination_id=<%= destination._id %>" class="btn btn-sm btn-primary rounded-pill ms-auto">
+                            <i class="bi bi-calendar3 me-1"></i> Plan Trip in Planner
+                        </a>
+                    </div>
+                </div>
+
                 <!-- Local Cuisine -->
-                <% if (destination.local_food ) { %>
+                <% if (destination.local_food && destination.local_food.length) { %>
                 <h5 class="fw-bold fs-6 text-dark mb-2"><i class="bi bi-egg-fried text-warning me-2"></i>Famous Local Dishes to Try:</h5>
                 <div class="d-flex flex-wrap gap-2">
-                    <% (destination.local_food  || []).forEach(function(food) { %>
+                    <% (Array.isArray(destination.local_food) ? destination.local_food : [destination.local_food]).forEach(function(food) { %>
                         <span class="badge bg-warning-subtle text-dark border border-warning-subtle p-2 rounded-3">
-                            🍲 <%= food  %>
+                            🍲 <%= food %>
                         </span>
                     <% }); %>
                 </div>
@@ -104,28 +135,28 @@
             <!-- 2. Popular Attractions Section -->
             <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" id="attractions">
                 <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
-                    <h3 class="fw-bold fs-4 mb-0">Popular Attractions (<%= attractions|length  %>)</h3>
+                    <h3 class="fw-bold fs-4 mb-0">Popular Attractions (<%= (typeof attractions !== 'undefined' && attractions ? attractions : []).length %>)</h3>
                     <span class="badge bg-primary-subtle text-primary">Must-Visit</span>
                 </div>
 
                 <div class="row g-3">
-                    <% (attractions  || []).forEach(function(att) { %>
+                    <% (typeof attractions !== 'undefined' && attractions ? attractions : []).forEach(function(att) { %>
                     <div class="col-md-6">
                         <div class="attraction-card">
                             <div class="card-img-wrapper" style="height: 160px;">
-                                <img src="<%= att.image  %>" alt="<%= att.name  %>">
+                                <img src="<%= att.image %>" alt="<%= att.name %>">
                                 <div class="badge-overlay-top-left">
-                                    <span class="badge bg-dark bg-opacity-75 text-white"><%= att.category  %></span>
+                                    <span class="badge bg-dark bg-opacity-75 text-white"><%= att.category %></span>
                                 </div>
                                 <div class="badge-overlay-top-right">
-                                    <span class="badge bg-success text-white">Entry: ₹<%= att.entry_fee  %></span>
+                                    <span class="badge bg-success text-white">Entry: ₹<%= att.entry_fee %></span>
                                 </div>
                             </div>
                             <div class="p-3 d-flex flex-column flex-grow-1">
-                                <h5 class="fw-bold fs-6 mb-1"><%= att.name  %></h5>
-                                <p class="text-muted small mb-2 text-truncate-2"><%= att.description  %></p>
+                                <h5 class="fw-bold fs-6 mb-1"><%= att.name %></h5>
+                                <p class="text-muted small mb-2 text-truncate-2"><%= att.description %></p>
                                 <div class="mt-auto small text-muted">
-                                    <i class="bi bi-clock me-1 text-primary"></i> <%= att.recommended_time  %>
+                                    <i class="bi bi-clock me-1 text-primary"></i> <%= att.recommended_time %>
                                 </div>
                             </div>
                         </div>
@@ -138,33 +169,33 @@
             <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
                     <h3 class="fw-bold fs-4 mb-0">Recommended Places to Stay</h3>
-                    <a href="/hotels" class="small text-primary text-decoration-none">View All Hotels</a>
+                    <a href="/hotels?destination_id=<%= destination._id %>" class="small text-primary text-decoration-none">View All Hotels</a>
                 </div>
 
                 <div class="row g-3">
-                    <% (hotels  || []).forEach(function(hotel) { %>
+                    <% (typeof hotels !== 'undefined' && hotels ? hotels : []).forEach(function(hotel) { %>
                     <div class="col-md-6">
                         <div class="hotel-card">
                             <div class="card-img-wrapper" style="height: 150px;">
-                                <img src="<%= hotel.image  %>" alt="<%= hotel.name  %>">
+                                <img src="<%= hotel.image %>" alt="<%= hotel.name %>">
                                 <div class="badge-overlay-top-left">
-                                    <span class="badge bg-primary"><%= hotel.hotel_type  %></span>
+                                    <span class="badge bg-primary"><%= hotel.hotel_type || hotel.type || 'Hotel' %></span>
                                 </div>
                                 <div class="badge-overlay-top-right">
-                                    <span class="rating-badge"><i class="bi bi-star-fill text-warning"></i> <%= hotel.rating  %></span>
+                                    <span class="rating-badge"><i class="bi bi-star-fill text-warning"></i> <%= hotel.rating %></span>
                                 </div>
                             </div>
                             <div class="p-3">
-                                <h5 class="fw-bold fs-6 mb-1"><%= hotel.name  %></h5>
-                                <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1 text-danger"></i><%= hotel.location  %></div>
+                                <h5 class="fw-bold fs-6 mb-1"><%= hotel.name %></h5>
+                                <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1 text-danger"></i><%= hotel.location || destination.name %></div>
                                 <div class="d-flex flex-wrap gap-1 mb-2">
-                                    <% (hotel.facilities[:3]  || []).forEach(function(fac) { %>
-                                        <span class="badge bg-light text-secondary border small"><%= fac  %></span>
+                                    <% ((hotel.facilities || hotel.amenities || []).slice(0, 3)).forEach(function(fac) { %>
+                                        <span class="badge bg-light text-secondary border small"><%= fac %></span>
                                     <% }); %>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                                    <span class="fw-bold text-success">₹<%= Number(hotel.price).toLocaleString("en-IN") %> <small class="text-muted fw-normal">/night</small></span>
-                                    <a href="<%= url_for('destinations.hotels', q=hotel.name)  %>" class="btn btn-outline-primary btn-sm rounded-pill px-3">Details</a>
+                                    <span class="fw-bold text-success">₹<%= Number(hotel.price || hotel.price_per_night || 2000).toLocaleString("en-IN") %> <small class="text-muted fw-normal">/night</small></span>
+                                    <a href="/hotels?destination_id=<%= destination._id %>" class="btn btn-outline-primary btn-sm rounded-pill px-3">Details</a>
                                 </div>
                             </div>
                         </div>
@@ -177,30 +208,30 @@
             <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
                     <h3 class="fw-bold fs-4 mb-0">Top Dining & Cafes</h3>
-                    <a href="/restaurants" class="small text-primary text-decoration-none">View All Restaurants</a>
+                    <a href="/restaurants?destination_id=<%= destination._id %>" class="small text-primary text-decoration-none">View All Restaurants</a>
                 </div>
 
                 <div class="row g-3">
-                    <% (restaurants  || []).forEach(function(rest) { %>
+                    <% (typeof restaurants !== 'undefined' && restaurants ? restaurants : []).forEach(function(rest) { %>
                     <div class="col-md-6">
                         <div class="restaurant-card">
                             <div class="card-img-wrapper" style="height: 140px;">
-                                <img src="<%= rest.image  %>" alt="<%= rest.name  %>">
+                                <img src="<%= rest.image %>" alt="<%= rest.name %>">
                                 <div class="badge-overlay-top-left">
-                                    <span class="badge bg-danger"><%= rest.cuisine  %></span>
+                                    <span class="badge bg-danger"><%= rest.cuisine %></span>
                                 </div>
                                 <div class="badge-overlay-top-right">
-                                    <span class="badge bg-dark"><%= rest.price_range  %></span>
+                                    <span class="badge bg-dark"><%= rest.price_range %></span>
                                 </div>
                             </div>
                             <div class="p-3">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <h5 class="fw-bold fs-6 mb-0"><%= rest.name  %></h5>
-                                    <span class="rating-badge"><i class="bi bi-star-fill text-warning"></i> <%= rest.rating  %></span>
+                                    <h5 class="fw-bold fs-6 mb-0"><%= rest.name %></h5>
+                                    <span class="rating-badge"><i class="bi bi-star-fill text-warning"></i> <%= rest.rating %></span>
                                 </div>
-                                <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i><%= rest.location  %></div>
+                                <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i><%= rest.location || destination.name %></div>
                                 <div class="small text-muted">
-                                    <strong>Popular:</strong> <%= rest.popular_dishes|join(', ')  %>
+                                    <strong>Popular:</strong> <%= Array.isArray(rest.popular_dishes) ? rest.popular_dishes.join(', ') : (rest.popular_dishes || rest.specialty || 'Local Cuisine') %>
                                 </div>
                             </div>
                         </div>
@@ -213,11 +244,11 @@
             <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" id="reviews">
                 <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
                     <div>
-                        <h3 class="fw-bold fs-4 mb-0">Traveler Reviews (<%= reviews|length  %>)</h3>
+                        <h3 class="fw-bold fs-4 mb-0">Traveler Reviews (<%= (typeof reviews !== 'undefined' && reviews ? reviews : []).length %>)</h3>
                         <span class="text-muted small">Real feedback from verified travelers</span>
                     </div>
                     <div class="text-end">
-                        <span class="display-6 fw-bold text-primary"><%= destination.rating  %></span>
+                        <span class="display-6 fw-bold text-primary"><%= destination.rating %></span>
                         <div class="text-warning small">
                             <i class="bi bi-star-fill"></i>
                             <i class="bi bi-star-fill"></i>
@@ -230,10 +261,10 @@
 
                 <!-- Add Review Form -->
                 <div class="p-3 bg-light rounded-4 mb-4 border border-light-subtle">
-                    <h5 class="fw-bold fs-6 mb-2">Write a Review for <%= destination.name  %></h5>
-                    <% if (is_logged_in ) { %>
+                    <h5 class="fw-bold fs-6 mb-2">Write a Review for <%= destination.name %></h5>
+                    <% if (typeof session !== 'undefined' && session && session.userId) { %>
                     <form action="/review/add" method="POST">
-                        <input type="hidden" name="destination_id" value="<%= destination._id  %>">
+                        <input type="hidden" name="destination_id" value="<%= destination._id %>">
                         
                         <div class="mb-3">
                             <label class="form-label small fw-bold text-muted">Your Rating</label>
@@ -257,7 +288,7 @@
                     </form>
                     <% } else { %>
                     <p class="text-muted small mb-2">Please sign in to your TravelMate account to submit a rating and review.</p>
-                    <a href="<%= url_for('auth.login', next=request.url)  %>" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                    <a href="/login" class="btn btn-outline-primary btn-sm rounded-pill px-3">
                         <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Review
                     </a>
                     <% } %>
@@ -265,7 +296,7 @@
 
                 <!-- Reviews List -->
                 <div class="d-flex flex-column gap-3">
-                    <% (reviews  || []).forEach(function(rev) { %>
+                    <% (typeof reviews !== 'undefined' && reviews ? reviews : []).forEach(function(rev) { %>
                     <div class="p-3 rounded-3 border border-light-subtle bg-white">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <div class="d-flex align-items-center gap-2">
@@ -273,17 +304,17 @@
                                     <i class="bi bi-person"></i>
                                 </div>
                                 <div>
-                                    <strong class="d-block small"><%= rev.user_name  %></strong>
-                                    <span class="text-muted" style="font-size: 0.75rem;"><%= rev.created_at  %></span>
+                                    <strong class="d-block small"><%= rev.user_name %></strong>
+                                    <span class="text-muted" style="font-size: 0.75rem;"><%= rev.created_at %></span>
                                 </div>
                             </div>
                             <div class="text-warning small">
-                                <% (range(rev.rating)  || []).forEach(function(s) { %>
+                                <% for (let s = 0; s < (Number(rev.rating) || 5); s++) { %>
                                     <i class="bi bi-star-fill"></i>
-                                <% }); %>
+                                <% } %>
                             </div>
                         </div>
-                        <p class="text-secondary small mb-0"><%= rev.comment  %></p>
+                        <p class="text-secondary small mb-0"><%= rev.comment %></p>
                     </div>
                     <% }); %>
                 </div>
@@ -298,25 +329,26 @@
                     <span class="badge bg-white text-primary rounded-pill px-3 py-1 fw-bold">
                         <i class="bi bi-cloud-sun me-1"></i> Live Weather
                     </span>
-                    <span class="small text-white-50"><%= weather.source|title  %> Data</span>
+                    <span class="small text-white-50"><%= typeof weather !== 'undefined' && weather && weather.source ? (weather.source.charAt(0).toUpperCase() + weather.source.slice(1)) : 'Live' %> Data</span>
                 </div>
 
+                <% if (typeof weather !== 'undefined' && weather) { %>
                 <div class="d-flex align-items-center justify-content-between my-2">
                     <div>
-                        <h2 class="display-5 fw-bold text-white mb-0"><%= weather.temperature  %>°C</h2>
-                        <span class="text-white-50"><%= weather.condition  %></span>
+                        <h2 class="display-5 fw-bold text-white mb-0"><%= weather.temperature %>°C</h2>
+                        <span class="text-white-50"><%= weather.condition %></span>
                     </div>
                     <div class="fs-1 text-white">
-                        <i class="bi <%= weather.icon  %>"></i>
+                        <i class="bi <%= weather.icon %>"></i>
                     </div>
                 </div>
 
                 <div class="row g-2 pt-3 border-top border-white border-opacity-25 text-white-50 small text-center">
                     <div class="col-6">
-                        <i class="bi bi-droplet-half me-1"></i> Humidity: <strong class="text-white"><%= weather.humidity  %>%</strong>
+                        <i class="bi bi-droplet-half me-1"></i> Humidity: <strong class="text-white"><%= weather.humidity %>%</strong>
                     </div>
                     <div class="col-6">
-                        <i class="bi bi-wind me-1"></i> Wind: <strong class="text-white"><%= weather.wind_speed  %> km/h</strong>
+                        <i class="bi bi-wind me-1"></i> Wind: <strong class="text-white"><%= weather.wind_speed %> km/h</strong>
                     </div>
                 </div>
 
@@ -324,15 +356,18 @@
                 <div class="mt-3 pt-3 border-top border-white border-opacity-25">
                     <h6 class="fw-bold small text-white mb-2">5-Day Forecast:</h6>
                     <div class="d-flex justify-content-between text-center small">
-                        <% (weather.forecast[:4]  || []).forEach(function(f) { %>
+                        <% ((weather.forecast || []).slice(0, 4)).forEach(function(f) { %>
                         <div>
-                            <span class="d-block text-white-50" style="font-size: 0.75rem;"><%= f.day  %></span>
-                            <i class="bi <%= f.icon  %> text-warning my-1 d-block"></i>
-                            <span class="text-white fw-bold" style="font-size: 0.75rem;"><%= f.temp.split('/')[0]  %></span>
+                            <span class="d-block text-white-50" style="font-size: 0.75rem;"><%= f.day %></span>
+                            <i class="bi <%= f.icon %> text-warning my-1 d-block"></i>
+                            <span class="text-white fw-bold" style="font-size: 0.75rem;"><%= f.temp ? f.temp.split('/')[0] : '' %></span>
                         </div>
                         <% }); %>
                     </div>
                 </div>
+                <% } else { %>
+                <p class="small text-white-50 mb-0">Weather forecast currently unavailable.</p>
+                <% } %>
             </div>
 
             <!-- 2. Destination Map Preview -->
@@ -355,13 +390,13 @@
                 <p class="text-muted small mb-3">Recommended by our rule engine based on similar activities and budget.</p>
 
                 <div class="d-flex flex-column gap-3">
-                    <% (recommendations  || []).forEach(function(rec) { %>
+                    <% (typeof recommendations !== 'undefined' && recommendations ? recommendations : []).forEach(function(rec) { %>
                     <a href="/destination/<%= rec._id %>" class="d-flex gap-3 text-decoration-none text-dark p-2 rounded-3 border border-light-subtle bg-light hover-bg">
-                        <img src="<%= rec.image  %>" alt="<%= rec.name  %>" style="width: 70px; height: 70px; object-fit: cover; border-radius: 8px;">
+                        <img src="<%= rec.image %>" alt="<%= rec.name %>" style="width: 70px; height: 70px; object-fit: cover; border-radius: 8px;">
                         <div>
-                            <h6 class="fw-bold mb-1 fs-6"><%= rec.name  %></h6>
-                            <span class="small text-muted d-block"><i class="bi bi-geo-alt me-1 text-danger"></i><%= rec.location  %></span>
-                            <span class="small text-primary fw-bold">₹<%= Number(rec.budget).toLocaleString("en-IN") %></span>
+                            <h6 class="fw-bold mb-1 fs-6"><%= rec.name %></h6>
+                            <span class="small text-muted d-block"><i class="bi bi-geo-alt me-1 text-danger"></i><%= rec.location %></span>
+                            <span class="small text-primary fw-bold">₹<%= Number(rec.budget || 5000).toLocaleString("en-IN") %></span>
                         </div>
                     </a>
                     <% }); %>
@@ -371,14 +406,12 @@
     </div>
 </div>
 
-
-{% block extra_js %}
 <script>
 document.addEventListener("DOMContentLoaded", function() {
     // Mini map for single destination
-    if (document.getElementById("dest-map-container")) {
-        const lat = <%= destination.latitude || 22.5  %>;
-        const lng = <%= destination.longitude || 79.5  %>;
+    if (document.getElementById("dest-map-container") && typeof L !== "undefined") {
+        const lat = <%= destination.latitude || 22.5 %>;
+        const lng = <%= destination.longitude || 79.5 %>;
         const destMap = L.map("dest-map-container").setView([lat, lng], 11);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
             attribution: '&copy; OpenStreetMap',
@@ -395,7 +428,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
 
         L.marker([lat, lng], { icon: destIcon }).addTo(destMap)
-            .bindPopup("<strong><%= destination.name  %></strong><br><%= destination.location  %>").openPopup();
+            .bindPopup("<strong><%= destination.name %></strong><br><%= destination.location %>").openPopup();
     }
 });
 </script>

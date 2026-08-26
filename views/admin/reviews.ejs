@@ -5,7 +5,7 @@
                 <a href="/admin" class="text-secondary text-decoration-none small"><i class="bi bi-arrow-left me-1"></i> Admin Dashboard</a>
                 <h1 class="fw-bold fs-2 mb-0 text-white">Review & Feedback Moderation</h1>
             </div>
-            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fs-6"><%= reviews|length  %> Total Reviews</span>
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fs-6"><%= (reviews || []).length %> Total Reviews</span>
         </div>
     </div>
 </div>
@@ -25,13 +25,13 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <% (reviews  || []).forEach(function(r) { %>
+                    <% (reviews || []).forEach(function(r) { %>
                     <tr>
-                        <td><strong><%= r.user_name  %></strong></td>
-                        <td><span class="badge bg-light text-dark border"><%= r.dest_name  %></span></td>
-                        <td><span class="badge bg-warning text-dark">★ <%= r.rating  %></span></td>
-                        <td class="text-muted small" style="max-width: 380px;"><%= r.comment  %></td>
-                        <td class="text-muted small"><%= r.created_at  %></td>
+                        <td><strong><%= r.user_name %></strong></td>
+                        <td><span class="badge bg-light text-dark border"><%= r.dest_name || r.destination_name || 'India' %></span></td>
+                        <td><span class="badge bg-warning text-dark">★ <%= r.rating %></span></td>
+                        <td class="text-muted small" style="max-width: 380px;"><%= r.comment %></td>
+                        <td class="text-muted small"><%= r.created_at %></td>
                         <td class="text-end">
                             <form action="/admin/reviews/delete/<%= r._id %>" method="POST" onsubmit="return confirm('Remove this review permanently?');" class="d-inline">
                                 <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">

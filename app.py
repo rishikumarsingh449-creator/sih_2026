@@ -24,6 +24,7 @@ from routes.destinations import destinations_bp
 from routes.trips import trips_bp
 from routes.reviews import reviews_bp
 from routes.admin import admin_bp
+from routes.ai import ai_bp
 
 
 def create_app():
@@ -48,6 +49,7 @@ def create_app():
     app.register_blueprint(trips_bp)
     app.register_blueprint(reviews_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(ai_bp)
 
     # Template context processors
     @app.context_processor

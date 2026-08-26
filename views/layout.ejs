@@ -56,6 +56,11 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link <%= currentPath === '/ai-assistant' ? 'active' : '' %>" href="/ai-assistant">
+                            <span class="badge bg-primary-gradient px-2 py-1 rounded-pill shadow-sm"><i class="bi bi-stars me-1"></i>AI Copilot</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link <%= currentPath === '/budget' ? 'active' : '' %>" href="/budget">
                             <i class="bi bi-calculator me-1"></i> Budget
                         </a>
@@ -75,6 +80,7 @@
                             <i class="bi bi-grid me-1"></i> More
                         </a>
                         <ul class="dropdown-menu dropdown-menu-dark shadow-lg border-0" aria-labelledby="moreDropdown">
+                            <li><a class="dropdown-item" href="/ai-packing"><i class="bi bi-bag-check me-2 text-info"></i>AI Packing Checklist</a></li>
                             <li><a class="dropdown-item" href="/attractions"><i class="bi bi-camera me-2 text-warning"></i>Attractions</a></li>
                             <li><a class="dropdown-item" href="/weather"><i class="bi bi-cloud-sun me-2 text-info"></i>Weather Forecast</a></li>
                             <li><a class="dropdown-item" href="/map"><i class="bi bi-map me-2 text-primary"></i>Interactive Map</a></li>
@@ -211,20 +217,19 @@
                 </div>
 
                 <div class="col-lg-4 col-md-6">
-                    <h6 class="fw-bold text-uppercase text-light tracking-wide mb-3">Hackathon Innovation</h6>
-                    <div class="card bg-dark-card border-secondary text-light p-3 rounded-3 mb-3">
-                        <div class="small fw-semibold text-primary-gradient mb-1">Student Innovation &middot; Software &middot; Tourism</div>
-                        <p class="small text-muted mb-0">Built as a prototype for 3rd Year College Hackathon demonstrating rule-based trip recommendation, live maps, expense tracking, and responsible tourism.</p>
-                    </div>
-                    <div class="text-muted small">
-                        <i class="bi bi-clock-history me-1 text-primary"></i> Live Prototype Version 1.0 &middot; JavaScript (Node.js & Express)
-                    </div>
+                    <h6 class="fw-bold text-uppercase text-light tracking-wide mb-3">Travel Assistance</h6>
+                    <ul class="list-unstyled footer-links small">
+                        <li class="mb-2"><a href="/about" class="text-muted text-decoration-none"><i class="bi bi-info-circle me-2 text-primary"></i>About TravelMate</a></li>
+                        <li class="mb-2"><a href="/contact" class="text-muted text-decoration-none"><i class="bi bi-headset me-2 text-primary"></i>Customer Support & Inquiries</a></li>
+                        <li class="mb-2"><a href="/green" class="text-muted text-decoration-none"><i class="bi bi-tree me-2 text-success"></i>Eco-Tourism Initiative</a></li>
+                        <li class="mb-2"><a href="/safety" class="text-muted text-decoration-none"><i class="bi bi-shield-check me-2 text-warning"></i>Safety Guidelines & Emergency Info</a></li>
+                    </ul>
                 </div>
             </div>
 
             <hr class="border-secondary opacity-25">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-muted">
-                <div>&copy; 2026 <strong>TravelMate</strong>. Developed for College Internal Hackathon.</div>
+                <div>&copy; 2026 <strong>TravelMate</strong>. All rights reserved.</div>
                 <div class="d-flex gap-3">
                     <a href="/about" class="text-muted text-decoration-none">About</a>
                     <a href="/contact" class="text-muted text-decoration-none">Support</a>
@@ -234,13 +239,71 @@
         </div>
     </footer>
 
+    <!-- Floating AI Copilot Trigger Button -->
+    <button type="button" id="travelmateAiTrigger" class="ai-glow-btn" title="Open TravelMate AI Copilot" aria-label="Open AI Copilot">
+        <i class="bi bi-robot"></i>
+        <span class="badge-pulse"></span>
+    </button>
+
+    <!-- Floating AI Copilot Chat Drawer -->
+    <div id="travelmateAiWidget">
+        <div class="widget-chat-header d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                    <i class="bi bi-stars"></i>
+                </div>
+                <div>
+                    <h6 class="fw-bold mb-0 text-white" style="font-size: 0.9rem;">TravelMate AI Copilot</h6>
+                    <small class="text-white-50" style="font-size: 0.7rem;"><span class="badge bg-success p-1 rounded-circle d-inline-block me-1" style="width: 6px; height: 6px;"></span>Online Travel Assistant</small>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+                <a href="/ai-assistant" class="btn btn-sm btn-link text-white-50 p-1" title="Open Full Screen AI Advisor"><i class="bi bi-arrows-fullscreen"></i></a>
+                <button type="button" class="btn btn-sm btn-link text-white p-1" id="aiWidgetCloseBtn"><i class="bi bi-x-lg"></i></button>
+            </div>
+        </div>
+
+        <div class="widget-chat-body" id="widgetAiMessages">
+            <div class="widget-msg assistant d-flex gap-2 mb-2">
+                <div class="widget-avatar ai flex-shrink-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:28px;height:28px;font-size:0.75rem;"><i class="bi bi-robot"></i></div>
+                <div class="widget-bubble bg-white text-dark border shadow-sm p-2 px-3 rounded-4" style="max-width:85%;font-size:0.85rem;">
+                    👋 Hi there! I'm your <strong>AI Travel Copilot</strong>. Ask me anything about itineraries, packing, hotels, food, or budget!
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick prompts chips for widget -->
+        <div class="px-2 py-1 bg-white border-top border-bottom overflow-x-auto d-flex gap-1 text-nowrap">
+            <span class="widget-prompt-chip" data-prompt="Suggest a 3-day weekend trip under ₹15,000">💡 3-Day Trip</span>
+            <span class="widget-prompt-chip" data-prompt="What should I pack for Manali?">🎒 Manali Packing</span>
+            <span class="widget-prompt-chip" data-prompt="Best food in Goa?">🍲 Goa Food</span>
+            <span class="widget-prompt-chip" data-prompt="How to travel cheap in Jaipur?">💰 Jaipur Budget</span>
+        </div>
+
+        <!-- Typing indicator -->
+        <div class="px-3 py-1 bg-light-subtle d-none" id="widgetAiTyping">
+            <small class="text-primary"><span class="spinner-grow spinner-grow-sm me-1" style="width: 0.5rem; height: 0.5rem;"></span>AI is thinking...</small>
+        </div>
+
+        <!-- Widget Input -->
+        <div class="p-2 bg-white border-top">
+            <form id="widgetAiForm" class="d-flex gap-1">
+                <input type="text" id="widgetAiInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Ask AI travel question..." required autocomplete="off">
+                <button type="submit" class="btn btn-sm btn-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px;"><i class="bi bi-send-fill" style="font-size: 0.75rem;"></i></button>
+            </form>
+        </div>
+    </div>
+
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Marked.js -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     
     <!-- Custom Scripts -->
     <script src="/js/script.js"></script>
     <script src="/js/map.js"></script>
+    <script src="/js/ai-copilot.js"></script>
 </body>
 </html>

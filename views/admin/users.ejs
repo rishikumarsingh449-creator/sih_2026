@@ -5,7 +5,7 @@
                 <a href="/admin" class="text-secondary text-decoration-none small"><i class="bi bi-arrow-left me-1"></i> Admin Dashboard</a>
                 <h1 class="fw-bold fs-2 mb-0 text-white">User Accounts Control</h1>
             </div>
-            <span class="badge bg-primary px-3 py-2 rounded-pill fs-6"><%= users|length  %> Registered Users</span>
+            <span class="badge bg-primary px-3 py-2 rounded-pill fs-6"><%= (typeof users !== 'undefined' && users ? users : []).length %> Registered Users</span>
         </div>
     </div>
 </div>
@@ -26,7 +26,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <% (users  || []).forEach(function(u) { %>
+                    <% (typeof users !== 'undefined' && users ? users : []).forEach(function(u) { %>
                     <tr>
                         <td>
                             <div class="d-flex align-items-center gap-2">
@@ -34,21 +34,21 @@
                                     <i class="bi bi-person"></i>
                                 </div>
                                 <div>
-                                    <strong><%= u.name  %></strong>
-                                    <div class="small text-muted" style="font-size: 0.75rem;">Joined: <%= u.created_at  %></div>
+                                    <strong><%= u.name %></strong>
+                                    <div class="small text-muted" style="font-size: 0.75rem;">Joined: <%= u.created_at || '2026' %></div>
                                 </div>
                             </div>
                         </td>
-                        <td><%= u.email  %></td>
-                        <td class="text-muted small"><%= u.phone || '—'  %></td>
-                        <td class="text-muted small"><%= u.city || '—'  %></td>
+                        <td><%= u.email %></td>
+                        <td class="text-muted small"><%= u.phone || '—' %></td>
+                        <td class="text-muted small"><%= u.city || '—' %></td>
                         <td>
-                            <span class="badge <% if (u.role == 'admin' ) { %>bg-warning text-dark<% } else { %>bg-secondary<% } %>">
-                                <%= u.role|upper  %>
+                            <span class="badge <% if (u.role == 'admin') { %>bg-warning text-dark<% } else { %>bg-secondary<% } %>">
+                                <%= (u.role || 'user').toUpperCase() %>
                             </span>
                         </td>
                         <td>
-                            <% if (u.is_active ) { %>
+                            <% if (u.is_active !== false) { %>
                                 <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
                             <% } else { %>
                                 <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Disabled</span>
@@ -56,8 +56,8 @@
                         </td>
                         <td class="text-end">
                             <form action="/admin/users/toggle/<%= u._id %>" method="POST" class="d-inline">
-                                <% if (u.is_active ) { %>
-                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3" <% if (u._id|string == current_user_id ) { %>disabled title="Cannot disable own account"<% } %>>
+                                <% if (u.is_active !== false) { %>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3" <% if (String(u._id) === String(typeof current_user_id !== 'undefined' ? current_user_id : (typeof session !== 'undefined' && session && session.userId))) { %>disabled title="Cannot disable own account"<% } %>>
                                         <i class="bi bi-person-x me-1"></i> Deactivate
                                     </button>
                                 <% } else { %>

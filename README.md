@@ -1,13 +1,16 @@
-# 🌍 TravelMate – Smart Travel & Tourism Planner (JavaScript / Node.js)
+# 🌍 TravelMate – AI-Powered Smart Travel & Tourism Planner
 
-**TravelMate** is an all-in-one smart travel planning web application built in **JavaScript (Node.js, Express.js, EJS, and MongoDB Atlas)** for the 3rd Year College Hackathon (Student Innovation / Software Category).
+**TravelMate** is an all-in-one smart travel planning web application built in **JavaScript (Node.js, Express.js, EJS, and MongoDB Atlas)** and **Python (Flask)** featuring a 24/7 **AI Travel Copilot & Generative Itinerary Engine**.
 
 ---
 
 ## ✨ Key Features & Capabilities
 
+- 🤖 **Omnipresent AI Travel Copilot:** 24/7 interactive floating assistant & full-screen advisor (`/ai-assistant`) answering questions about destinations, food, packing, budgets, and itineraries.
+- 🪄 **Generative AI Smart Planner:** Dual planning modes: Natural language AI itinerary generation (`/planner`) and deterministic rule-based planning with direct persistence to user accounts.
+- 🎒 **AI Dynamic Packing Assistant:** Personalized, weather-ready packing checklist generator (`/ai-packing`) tailored to destination climate, season, duration, and travel style.
+- 🔍 **AI Destination Intelligence:** Instant AI insights, traveler sentiment analysis, and secret local tips on destination detail pages.
 - 🏔️ **Destinations Explorer:** Search and filter by category (Adventure, Nature, Historical, Beach, etc.), max budget, ratings, and eco-scores.
-- 🪄 **Smart Day-Wise Itinerary Generator:** Rule-based recommendation engine generating realistic morning/afternoon/evening schedules with activity entry fees, stay, and dining suggestions.
 - 💰 **Interactive Budget Calculator:** Real-time expense breakdown (Transport, Hotel, Food, Activities, Shopping, Buffer) with per-person splits and matching destinations.
 - 🏨 **Stays & Accommodations:** Filter hotels, resorts, hostels, and homestays with ratings, pricing, and amenities.
 - 🍽️ **Local Food & Cafes:** Discover regional culinary delicacies, famous diners, and authentic street food.
@@ -19,78 +22,75 @@
 
 ---
 
-## 🏗️ JavaScript Project Architecture
+## 🏗️ Project Architecture
 
 ```text
 TravelMate/
 ├── server.js                   # Express application entrypoint
+├── app.py                      # Flask application entrypoint (Python parity)
 ├── package.json                # Dependencies (express, mongodb, ejs, bcryptjs, etc.)
-├── .env                        # MongoDB Atlas URI & session secrets
-├── run_node.bat                # 1-Click launcher for Windows
+├── .env                        # MongoDB Atlas URI, Gemini API key & session secrets
+├── run_node.bat                # 1-Click launcher for Node.js
+├── run_app.bat                 # 1-Click launcher for Python Flask
 │
 ├── config/
-│   └── db.js                   # MongoDB Atlas connection manager (Native driver & retry)
+│   └── db.js                   # MongoDB Atlas connection manager
 │
 ├── database/
-│   └── seed_data.js            # Seeder for 10 destinations, hotels, food, reviews, demo users
+│   ├── seed_data.js            # Seeder for destinations, hotels, food, reviews, demo users
+│   └── db.py / seed_data.py    # Python database handlers
 │
 ├── services/
-│   ├── recommendation.js       # Rule-based heuristic recommendation & itinerary engine
+│   ├── ai.js / ai.py           # Gemini API & Intelligent Fallback AI Engine
+│   ├── recommendation.js       # Rule-based heuristic recommendation engine
 │   └── weather.js              # Live Open-Meteo weather forecasting service
 │
 ├── routes/
-│   ├── auth.js                 # Login, Register, Profile, Dashboard
-│   ├── main.js                 # Home, About, Contact, Guide, Safety, Green
+│   ├── ai.js / ai.py           # AI Copilot chat, AI itinerary, packing checklist APIs
+│   ├── auth.js / auth.py       # Login, Register, Profile, Dashboard
+│   ├── main.js / main.py       # Home, About, Contact, Guide, Safety, Green
 │   ├── destinations.js         # Explore, Details, Hotels, Food, Map API
-│   ├── trips.js                # Planner, Budget Calculator, Wishlist, Saved Trips
+│   ├── trips.js / trips.py     # Planner, Budget Calculator, Wishlist, Saved Trips
 │   ├── reviews.js              # User reviews & rating recalculation
 │   └── admin.js                # Admin dashboard & full CRUD management
 │
 ├── views/                      # EJS templates (Bootstrap 5 modern UI)
-│   ├── layout.ejs              # Master responsive base layout
+│   ├── layout.ejs              # Master responsive base layout with AI Floating Widget
+│   ├── ai_assistant.ejs        # Dedicated AI Travel Copilot & Advisor view
+│   ├── ai_packing.ejs          # Dynamic AI Packing checklist view
 │   ├── index.ejs, explore.ejs, destination.ejs, planner.ejs, budget.ejs, ...
 │   └── admin/                  # Admin management templates
 │
+├── templates/                  # Jinja2 HTML templates for Flask parity
+│   ├── base.html, ai_assistant.html, ai_packing.html, index.html, ...
+│
 └── public/ (and static/)       # CSS, client-side JS, images
-    ├── css/style.css
+    ├── css/style.css           # Custom styles & AI glow/widget animations
     └── js/
+        ├── ai-copilot.js       # Global floating AI Copilot widget controller
         ├── script.js           # Real-time budget calculator & AJAX wishlist
         └── map.js              # Leaflet.js interactive map engine
 ```
 
 ---
 
-## 🚀 How to Run the JavaScript Version
+## 🚀 How to Run
 
-### Prerequisites:
-Install **Node.js** (v18 or higher recommended) from [nodejs.org](https://nodejs.org) or via terminal:
+### Option 1: Node.js (Recommended)
 ```powershell
-winget install OpenJS.NodeJS.LTS
+cd C:\Users\ACER\.gemini\antigravity\scratch\TravelMate
+npm install
+npm start
 ```
+*(Or double-click `run_node.bat`)*
 
-### Installation & Startup:
-1. Open terminal in the project directory:
-   ```powershell
-   cd C:\Users\ACER\.gemini\antigravity\scratch\TravelMate
-   ```
-2. Install npm dependencies:
-   ```powershell
-   npm install
-   ```
-3. (Optional) Run database seeder to verify Atlas data:
-   ```powershell
-   npm run seed
-   ```
-4. Start the Express server:
-   ```powershell
-   npm start
-   ```
-   *(Or simply double-click `run_node.bat`)*
+Open your browser at `http://127.0.0.1:5000`
 
-5. Open your browser and navigate to:
-   ```text
-   http://127.0.0.1:5000
-   ```
+### Option 2: Python (Flask)
+```powershell
+python app.py
+```
+*(Or double-click `run_app.bat`)*
 
 ---
 

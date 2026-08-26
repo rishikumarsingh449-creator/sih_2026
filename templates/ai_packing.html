@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}AI Packing Assistant & Checklist – TravelMate{% endblock %}
+
+{% block content %}
+<div class="bg-dark-navy text-white py-5 border-bottom position-relative overflow-hidden">
+    <div class="position-absolute top-0 end-0 p-5 opacity-10">
+        <i class="bi bi-bag-check display-1 text-info"></i>
+    </div>
+    <div class="container position-relative">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-info text-dark px-3 py-2 rounded-pill mb-3 fw-bold shadow-sm">
+                    <i class="bi bi-stars me-1"></i> AI Smart Packing Intelligence
+                </span>
+                <h1 class="display-4 fw-bold text-white mb-2">AI Packing Assistant & Checklist</h1>
+                <p class="lead text-secondary mb-0">
+                    Generate personalized, weather-ready packing lists tailored to your destination climate, duration, and activities.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                <button type="button" class="btn btn-outline-light rounded-pill px-4" onclick="window.print()">
+                    <i class="bi bi-printer me-1"></i> Print Checklist
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-4">
+        <!-- Configuration Form -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 100px;">
+                <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-sliders text-primary"></i> Customize Trip Parameters
+                </h5>
+                <form id="packingGeneratorForm" action="/ai-packing" method="GET">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Destination</label>
+                        <select name="destination" id="packingDest" class="form-select rounded-pill">
+                            {% for d in destinations %}
+                                <option value="{{ d.name }}" {% if params.destination == d.name %}selected{% endif %}>{{ d.name }} ({{ d.location }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-muted">Duration (Days)</label>
+                            <input type="number" name="duration" id="packingDuration" class="form-control rounded-pill" value="{{ params.duration or 4 }}" min="1" max="30">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-muted">Season</label>
+                            <select name="season" id="packingSeason" class="form-select rounded-pill">
+                                <option value="Pleasant / Spring" {% if params.season == 'Pleasant / Spring' %}selected{% endif %}>Pleasant / Spring</option>
+                                <option value="Summer (Hot)" {% if params.season == 'Summer (Hot)' %}selected{% endif %}>Summer (Hot)</option>
+                                <option value="Monsoon / Rainy" {% if params.season == 'Monsoon / Rainy' %}selected{% endif %}>Monsoon / Rainy</option>
+                                <option value="Winter (Cold)" {% if params.season == 'Winter (Cold)' %}selected{% endif %}>Winter (Cold)</option>
+                                <option value="Heavy Snow" {% if params.season == 'Heavy Snow' %}selected{% endif %}>Heavy Snow</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Travel Style</label>
+                        <select name="travelStyle" id="packingStyle" class="form-select rounded-pill">
+                            <option value="Adventure & Sightseeing" {% if params.travelStyle == 'Adventure & Sightseeing' %}selected{% endif %}>Adventure & Sightseeing</option>
+                            <option value="Beach & Relaxation" {% if params.travelStyle == 'Beach & Relaxation' %}selected{% endif %}>Beach & Relaxation</option>
+                            <option value="Trekking & Camping" {% if params.travelStyle == 'Trekking & Camping' %}selected{% endif %}>Trekking & Camping</option>
+                            <option value="Heritage & Spiritual" {% if params.travelStyle == 'Heritage & Spiritual' %}selected{% endif %}>Heritage & Spiritual</option>
+                            <option value="Luxury & Leisure" {% if params.travelStyle == 'Luxury & Leisure' %}selected{% endif %}>Luxury & Leisure</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary rounded-pill py-2 d-flex align-items-center justify-content-center gap-2 shadow-sm" id="btnGenPacking">
+                            <i class="bi bi-stars"></i>
+                            <span>Generate AI Packing List</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Packing List Content -->
+        <div class="col-lg-8">
+            {% if packingList %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-gradient bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                        <div>
+                            <span class="badge bg-white text-primary rounded-pill px-3 py-1 mb-2 fw-bold">AI Curated Checklist</span>
+                            <h3 class="fw-bold mb-1">{{ packingList.destination }} • {{ params.duration or 4 }} Days</h3>
+                            <p class="mb-0 text-white-50 small">{{ packingList.climate_summary }}</p>
+                        </div>
+                        <div class="text-end">
+                            <div class="display-6 fw-bold mb-0" id="progressPercent">0%</div>
+                            <small class="text-white-50">Items Packed</small>
+                        </div>
+                    </div>
+
+                    <div class="progress mt-3 bg-white bg-opacity-25" style="height: 10px; border-radius: 20px;">
+                        <div class="progress-bar bg-warning progress-bar-striped progress-bar-animated" id="packingProgressBar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <div class="d-flex justify-content-between small text-white-50 mt-1">
+                        <span id="packedCountText">0 items checked</span>
+                        <span id="totalCountText">Total items</span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column gap-4" id="packingCategoriesContainer">
+                    {% for cat in packingList.categories %}
+                        <div class="card border-0 shadow-sm rounded-4 p-4">
+                            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                                <h5 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+                                    <i class="bi {{ cat.icon or 'bi-bag' }} text-primary"></i>
+                                    {{ cat.name }}
+                                </h5>
+                                <span class="badge bg-light text-muted border rounded-pill px-3 py-1 small">
+                                    {{ cat.items|length }} items
+                                </span>
+                            </div>
+
+                            <div class="row g-2">
+                                {% for item in cat.items %}
+                                    <div class="col-md-6">
+                                        <div class="packing-item-card p-3 rounded-3 border d-flex align-items-start gap-3 bg-light-subtle h-100 transition-all">
+                                            <div class="form-check mt-1">
+                                                <input class="form-check-input packing-checkbox fs-5" type="checkbox" id="item_{{ loop.index0 }}">
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <label class="form-check-label fw-semibold text-dark d-block mb-1 cursor-pointer" for="item_{{ loop.index0 }}">
+                                                    {{ item.name }}
+                                                    {% if item.essential %}
+                                                        <span class="badge bg-danger-subtle text-danger rounded-pill ms-1" style="font-size:0.65rem;">Essential</span>
+                                                    {% endif %}
+                                                </label>
+                                                {% if item.tip %}
+                                                    <small class="text-muted d-block" style="font-size: 0.78rem;">
+                                                        <i class="bi bi-info-circle me-1 text-primary"></i>{{ item.tip }}
+                                                    </small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const checkboxes = document.querySelectorAll(".packing-checkbox");
+    const progressBar = document.getElementById("packingProgressBar");
+    const progressPercent = document.getElementById("progressPercent");
+    const packedCountText = document.getElementById("packedCountText");
+    const totalCountText = document.getElementById("totalCountText");
+
+    function updateProgress() {
+        const total = document.querySelectorAll(".packing-checkbox").length;
+        const checked = document.querySelectorAll(".packing-checkbox:checked").length;
+        const percent = total > 0 ? Math.round((checked / total) * 100) : 0;
+
+        if (progressBar) progressBar.style.width = percent + "%";
+        if (progressPercent) progressPercent.textContent = percent + "%";
+        if (packedCountText) packedCountText.textContent = `${checked} of ${total} packed`;
+        if (totalCountText) totalCountText.textContent = `${total - checked} items remaining`;
+    }
+
+    checkboxes.forEach(cb => {
+        cb.addEventListener("change", function() {
+            const card = this.closest(".packing-item-card");
+            if (this.checked) {
+                card.classList.add("bg-success-subtle", "border-success");
+            } else {
+                card.classList.remove("bg-success-subtle", "border-success");
+            }
+            updateProgress();
+        });
+    });
+
+    updateProgress();
+});
+</script>
+{% endblock %}

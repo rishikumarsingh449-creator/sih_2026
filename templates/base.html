@@ -57,6 +57,11 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'ai.ai_assistant' %}active{% endif %}" href="/ai-assistant">
+                            <span class="badge bg-primary-gradient px-2 py-1 rounded-pill shadow-sm"><i class="bi bi-stars me-1"></i>AI Copilot</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {% if request.endpoint == 'trips.budget_calculator' %}active{% endif %}" href="{{ url_for('trips.budget_calculator') }}">
                             <i class="bi bi-calculator me-1"></i> Budget
                         </a>
@@ -76,6 +81,7 @@
                             <i class="bi bi-grid me-1"></i> More
                         </a>
                         <ul class="dropdown-menu dropdown-menu-dark shadow-lg border-0" aria-labelledby="moreDropdown">
+                            <li><a class="dropdown-item" href="/ai-packing"><i class="bi bi-bag-check me-2 text-info"></i>AI Packing Checklist</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('destinations.attractions') }}"><i class="bi bi-camera me-2 text-warning"></i>Attractions</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('destinations.weather_page') }}"><i class="bi bi-cloud-sun me-2 text-info"></i>Weather Forecast</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('destinations.map_page') }}"><i class="bi bi-map me-2 text-primary"></i>Interactive Map</a></li>
@@ -228,7 +234,7 @@
 
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 text-secondary small">
                 <div>
-                    &copy; {{ current_year }} <strong>TravelMate</strong>. Built for 3rd-Year Student Innovation Hackathon.
+                    &copy; {{ current_year }} <strong>TravelMate</strong>. All rights reserved.
                 </div>
                 <div class="d-flex gap-3">
                     <span>Python Flask</span> • <span>MongoDB</span> • <span>Bootstrap 5</span> • <span>Leaflet.js</span>
@@ -237,13 +243,68 @@
         </div>
     </footer>
 
+    <!-- Floating AI Copilot Trigger Button -->
+    <button type="button" id="travelmateAiTrigger" class="ai-glow-btn" title="Open TravelMate AI Copilot" aria-label="Open AI Copilot">
+        <i class="bi bi-robot"></i>
+        <span class="badge-pulse"></span>
+    </button>
+
+    <!-- Floating AI Copilot Chat Drawer -->
+    <div id="travelmateAiWidget">
+        <div class="widget-chat-header d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                    <i class="bi bi-stars"></i>
+                </div>
+                <div>
+                    <h6 class="fw-bold mb-0 text-white" style="font-size: 0.9rem;">TravelMate AI Copilot</h6>
+                    <small class="text-white-50" style="font-size: 0.7rem;"><span class="badge bg-success p-1 rounded-circle d-inline-block me-1" style="width: 6px; height: 6px;"></span>Online Travel Assistant</small>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+                <a href="/ai-assistant" class="btn btn-sm btn-link text-white-50 p-1" title="Open Full Screen AI Advisor"><i class="bi bi-arrows-fullscreen"></i></a>
+                <button type="button" class="btn btn-sm btn-link text-white p-1" id="aiWidgetCloseBtn"><i class="bi bi-x-lg"></i></button>
+            </div>
+        </div>
+
+        <div class="widget-chat-body" id="widgetAiMessages">
+            <div class="widget-msg assistant d-flex gap-2 mb-2">
+                <div class="widget-avatar ai flex-shrink-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:28px;height:28px;font-size:0.75rem;"><i class="bi bi-robot"></i></div>
+                <div class="widget-bubble bg-white text-dark border shadow-sm p-2 px-3 rounded-4" style="max-width:85%;font-size:0.85rem;">
+                    👋 Hi there! I'm your <strong>AI Travel Copilot</strong>. Ask me anything about itineraries, packing, hotels, food, or budget!
+                </div>
+            </div>
+        </div>
+
+        <div class="px-2 py-1 bg-white border-top border-bottom overflow-x-auto d-flex gap-1 text-nowrap">
+            <span class="widget-prompt-chip" data-prompt="Suggest a 3-day weekend trip under ₹15,000">💡 3-Day Trip</span>
+            <span class="widget-prompt-chip" data-prompt="What should I pack for Manali?">🎒 Manali Packing</span>
+            <span class="widget-prompt-chip" data-prompt="Best food in Goa?">🍲 Goa Food</span>
+            <span class="widget-prompt-chip" data-prompt="How to travel cheap in Jaipur?">💰 Jaipur Budget</span>
+        </div>
+
+        <div class="px-3 py-1 bg-light-subtle d-none" id="widgetAiTyping">
+            <small class="text-primary"><span class="spinner-grow spinner-grow-sm me-1" style="width: 0.5rem; height: 0.5rem;"></span>AI is thinking...</small>
+        </div>
+
+        <div class="p-2 bg-white border-top">
+            <form id="widgetAiForm" class="d-flex gap-1">
+                <input type="text" id="widgetAiInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Ask AI travel question..." required autocomplete="off">
+                <button type="submit" class="btn btn-sm btn-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px;"><i class="bi bi-send-fill" style="font-size: 0.75rem;"></i></button>
+            </form>
+        </div>
+    </div>
+
     <!-- Bootstrap 5 JS Bundle with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Marked.js -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     
     <!-- Custom Scripts -->
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ai-copilot.js') }}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

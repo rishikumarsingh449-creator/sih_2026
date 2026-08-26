@@ -59,31 +59,31 @@
         </div>
 
         <div class="row g-4">
-            <% (eco_destinations  || []).forEach(function(dest) { %>
+            <% (typeof green_destinations !== 'undefined' && green_destinations.length ? green_destinations : (typeof eco_destinations !== 'undefined' ? eco_destinations : [])).forEach(function(dest) { %>
             <div class="col-lg-6">
                 <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
                     <div class="d-flex justify-content-between align-items-start mb-3">
                         <div class="d-flex align-items-center gap-3">
-                            <img src="<%= dest.image  %>" alt="<%= dest.name  %>" style="width: 70px; height: 70px; object-fit: cover; border-radius: 12px;">
+                            <img src="<%= dest.image %>" alt="<%= dest.name %>" style="width: 70px; height: 70px; object-fit: cover; border-radius: 12px;">
                             <div>
-                                <h5 class="fw-bold fs-5 mb-0 text-dark"><%= dest.name  %></h5>
-                                <span class="small text-muted"><i class="bi bi-geo-alt me-1 text-danger"></i><%= dest.location  %></span>
+                                <h5 class="fw-bold fs-5 mb-0 text-dark"><%= dest.name %></h5>
+                                <span class="small text-muted"><i class="bi bi-geo-alt me-1 text-danger"></i><%= dest.location %></span>
                             </div>
                         </div>
 
                         <div class="text-end">
                             <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fs-6 fw-bold">
-                                <i class="bi bi-leaf-fill me-1"></i> <%= dest.eco_score  %>/100
+                                <i class="bi bi-leaf-fill me-1"></i> <%= dest.eco_score %>/100
                             </span>
                         </div>
                     </div>
 
                     <div class="progress mb-3" style="height: 8px;">
-                        <div class="progress-bar bg-success" role="progressbar" style="width: <%= dest.eco_score  %>%;" aria-valuenow="<%= dest.eco_score  %>" aria-valuemin="0" aria-valuemax="100"></div>
+                        <div class="progress-bar bg-success" role="progressbar" style="width: <%= dest.eco_score %>%;" aria-valuenow="<%= dest.eco_score %>" aria-valuemin="0" aria-valuemax="100"></div>
                     </div>
 
                     <p class="text-muted small mb-3">
-                        <%= dest.description|truncate(120)  %>
+                        <%= dest.description && dest.description.length > 120 ? dest.description.substring(0, 120) + '...' : (dest.description || '') %>
                     </p>
 
                     <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">

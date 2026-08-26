@@ -7,8 +7,9 @@ const { MongoClient, ObjectId } = require("mongodb");
 const path = require("path");
 require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 
-let _dbInstance = null;
-let _clientInstance = null;
+let _dbInstance = global._mongoDbInstance || null;
+let _clientInstance = global._mongoClientInstance || null;
+let _connectionPromise = global._mongoConnectionPromise || null;
 
 /**
  * Safely converts string or ObjectId to BSON ObjectId
@@ -24,53 +25,64 @@ function toObjectId(idVal) {
 }
 
 /**
- * Initializes connection to MongoDB Atlas
+ * Initializes connection to MongoDB Atlas with Serverless & Vercel connection caching
  */
 async function initDb(maxRetries = 3) {
-  if (_dbInstance) return _dbInstance;
+  if (_dbInstance && _clientInstance) {
+    return _dbInstance;
+  }
+
+  if (_connectionPromise) {
+    return _connectionPromise;
+  }
 
   const mongoUri = process.env.MONGO_URI || "mongodb://localhost:27017/travelmate_db";
   const isRemote = mongoUri.includes("mongodb+srv://") || mongoUri.includes("mongodb.net");
   const timeoutMs = isRemote ? 12000 : 3000;
 
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    try {
-      const client = new MongoClient(mongoUri, {
-        serverSelectionTimeoutMS: timeoutMs,
-        connectTimeoutMS: timeoutMs,
-        socketTimeoutMS: 15000,
-        retryWrites: true
-      });
+  _connectionPromise = (async () => {
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        const client = new MongoClient(mongoUri, {
+          serverSelectionTimeoutMS: timeoutMs,
+          connectTimeoutMS: timeoutMs,
+          socketTimeoutMS: 15000,
+          maxPoolSize: 10,
+          retryWrites: true
+        });
 
-      await client.connect();
-      await client.db("admin").command({ ping: 1 });
+        await client.connect();
 
-      let dbName = "travelmate_db";
-      if (mongoUri.includes("/") && !mongoUri.endsWith("/")) {
-        const potential = mongoUri.split("/").pop().split("?")[0];
-        if (potential) dbName = potential;
-      }
+        let dbName = "travelmate_db";
+        if (mongoUri.includes("/") && !mongoUri.endsWith("/")) {
+          const potential = mongoUri.split("/").pop().split("?")[0];
+          if (potential) dbName = potential;
+        }
 
-      _clientInstance = client;
-      _dbInstance = client.db(dbName);
+        _clientInstance = client;
+        _dbInstance = client.db(dbName);
 
-      console.log("\n=======================================================");
-      console.log(`[DATABASE SUCCESS] Connected to MongoDB Atlas: ${dbName}`);
-      console.log("=======================================================\n");
+        // Cache globally for Vercel serverless warm lambdas
+        global._mongoClientInstance = client;
+        global._mongoDbInstance = _dbInstance;
 
-      return _dbInstance;
-    } catch (err) {
-      if (attempt < maxRetries && isRemote) {
-        console.warn(`[DATABASE RETRY] Connection attempt ${attempt} failed (${err.message}), retrying in 1s...`);
-        await new Promise((res) => setTimeout(res, 1000));
-      } else {
-        console.error(`[DATABASE ERROR] Failed to connect to MongoDB (${err.message})`);
-        throw err;
+        console.log(`[DATABASE SUCCESS] Connected to MongoDB: ${dbName}`);
+        return _dbInstance;
+      } catch (err) {
+        if (attempt < maxRetries && isRemote) {
+          console.warn(`[DATABASE RETRY] Connection attempt ${attempt} failed (${err.message}), retrying in 1s...`);
+          await new Promise((res) => setTimeout(res, 1000));
+        } else {
+          _connectionPromise = null;
+          console.error(`[DATABASE ERROR] Failed to connect to MongoDB (${err.message})`);
+          throw err;
+        }
       }
     }
-  }
+    return _dbInstance;
+  })();
 
-  return _dbInstance;
+  return _connectionPromise;
 }
 
 /**

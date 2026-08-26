@@ -6,21 +6,21 @@
 </div>
 
 <div class="container py-5">
-    <% if (total_items > 0 ) { %>
+    <% if (typeof total_items !== 'undefined' && total_items > 0) { %>
         <!-- 1. Saved Destinations -->
-        <% if (destinations ) { %>
+        <% if (destinations && destinations.length > 0) { %>
         <div class="mb-5">
-            <h4 class="fw-bold mb-3"><i class="bi bi-compass text-primary me-2"></i>Saved Destinations (<%= destinations|length  %>)</h4>
+            <h4 class="fw-bold mb-3"><i class="bi bi-compass text-primary me-2"></i>Saved Destinations (<%= destinations.length %>)</h4>
             <div class="row g-4">
-                <% (destinations  || []).forEach(function(dest) { %>
+                <% (destinations || []).forEach(function(dest) { %>
                 <div class="col-lg-4 col-md-6">
                     <div class="destination-card">
                         <div class="card-img-wrapper" style="height: 170px;">
-                            <img src="<%= dest.image  %>" alt="<%= dest.name  %>">
+                            <img src="<%= dest.image %>" alt="<%= dest.name %>">
                             <div class="badge-overlay-top-right">
-                                <form action="<%= url_for('trips.toggle_wishlist')  %>" method="POST" class="d-inline">
+                                <form action="/wishlist/toggle" method="POST" class="d-inline">
                                     <input type="hidden" name="item_type" value="destination">
-                                    <input type="hidden" name="item_id" value="<%= dest._id  %>">
+                                    <input type="hidden" name="item_id" value="<%= dest._id %>">
                                     <button type="submit" class="btn-wishlist-toggle active" title="Remove from Wishlist">
                                         <i class="bi bi-heart-fill text-danger"></i>
                                     </button>
@@ -28,10 +28,10 @@
                             </div>
                         </div>
                         <div class="p-3 d-flex flex-column flex-grow-1">
-                            <h5 class="fw-bold fs-6 mb-1"><%= dest.name  %></h5>
-                            <span class="small text-muted mb-2"><i class="bi bi-geo-alt me-1 text-danger"></i><%= dest.location  %></span>
+                            <h5 class="fw-bold fs-6 mb-1"><%= dest.name %></h5>
+                            <span class="small text-muted mb-2"><i class="bi bi-geo-alt me-1 text-danger"></i><%= dest.location %></span>
                             <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
-                                <strong class="text-primary small">₹<%= Number(dest.budget).toLocaleString("en-IN") %></strong>
+                                <strong class="text-primary small">₹<%= Number(dest.budget || 0).toLocaleString("en-IN") %></strong>
                                 <div class="d-flex gap-1">
                                     <a href="/destination/<%= dest._id %>" class="btn btn-sm btn-outline-primary rounded-pill px-2">View</a>
                                     <a href="/planner?destination_id=<%= dest._id %>" class="btn btn-sm btn-primary rounded-pill px-2">Plan</a>
@@ -46,19 +46,19 @@
         <% } %>
 
         <!-- 2. Saved Hotels -->
-        <% if (hotels ) { %>
+        <% if (hotels && hotels.length > 0) { %>
         <div class="mb-5">
-            <h4 class="fw-bold mb-3"><i class="bi bi-building text-success me-2"></i>Saved Hotels & Stays (<%= hotels|length  %>)</h4>
+            <h4 class="fw-bold mb-3"><i class="bi bi-building text-success me-2"></i>Saved Hotels & Stays (<%= hotels.length %>)</h4>
             <div class="row g-4">
-                <% (hotels  || []).forEach(function(hotel) { %>
+                <% (hotels || []).forEach(function(hotel) { %>
                 <div class="col-lg-4 col-md-6">
                     <div class="hotel-card">
                         <div class="card-img-wrapper" style="height: 160px;">
-                            <img src="<%= hotel.image  %>" alt="<%= hotel.name  %>">
+                            <img src="<%= hotel.image %>" alt="<%= hotel.name %>">
                             <div class="badge-overlay-top-right">
-                                <form action="<%= url_for('trips.toggle_wishlist')  %>" method="POST" class="d-inline">
+                                <form action="/wishlist/toggle" method="POST" class="d-inline">
                                     <input type="hidden" name="item_type" value="hotel">
-                                    <input type="hidden" name="item_id" value="<%= hotel._id  %>">
+                                    <input type="hidden" name="item_id" value="<%= hotel._id %>">
                                     <button type="submit" class="btn-wishlist-toggle active" title="Remove">
                                         <i class="bi bi-heart-fill text-danger"></i>
                                     </button>
@@ -66,11 +66,11 @@
                             </div>
                         </div>
                         <div class="p-3">
-                            <h5 class="fw-bold fs-6 mb-1"><%= hotel.name  %></h5>
-                            <span class="small text-muted mb-2 d-block"><i class="bi bi-geo-alt me-1 text-danger"></i><%= hotel.location  %></span>
+                            <h5 class="fw-bold fs-6 mb-1"><%= hotel.name %></h5>
+                            <span class="small text-muted mb-2 d-block"><i class="bi bi-geo-alt me-1 text-danger"></i><%= hotel.location %></span>
                             <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                                <strong class="text-success small">₹<%= Number(hotel.price).toLocaleString("en-IN") %> / night</strong>
-                                <a href="<%= url_for('destinations.hotels', q=hotel.name)  %>" class="btn btn-sm btn-outline-primary rounded-pill px-3">View</a>
+                                <strong class="text-success small">₹<%= Number(hotel.price || hotel.price_per_night || 2000).toLocaleString("en-IN") %> / night</strong>
+                                <a href="/hotels?destination_id=<%= hotel.destination_id || '' %>" class="btn btn-sm btn-outline-primary rounded-pill px-3">View</a>
                             </div>
                         </div>
                     </div>
@@ -81,19 +81,19 @@
         <% } %>
 
         <!-- 3. Saved Restaurants -->
-        <% if (restaurants ) { %>
+        <% if (restaurants && restaurants.length > 0) { %>
         <div class="mb-5">
-            <h4 class="fw-bold mb-3"><i class="bi bi-egg-fried text-danger me-2"></i>Saved Restaurants & Cafes (<%= restaurants|length  %>)</h4>
+            <h4 class="fw-bold mb-3"><i class="bi bi-egg-fried text-danger me-2"></i>Saved Restaurants & Cafes (<%= restaurants.length %>)</h4>
             <div class="row g-4">
-                <% (restaurants  || []).forEach(function(rest) { %>
+                <% (restaurants || []).forEach(function(rest) { %>
                 <div class="col-lg-4 col-md-6">
                     <div class="restaurant-card">
                         <div class="card-img-wrapper" style="height: 150px;">
-                            <img src="<%= rest.image  %>" alt="<%= rest.name  %>">
+                            <img src="<%= rest.image %>" alt="<%= rest.name %>">
                             <div class="badge-overlay-top-right">
-                                <form action="<%= url_for('trips.toggle_wishlist')  %>" method="POST" class="d-inline">
+                                <form action="/wishlist/toggle" method="POST" class="d-inline">
                                     <input type="hidden" name="item_type" value="restaurant">
-                                    <input type="hidden" name="item_id" value="<%= rest._id  %>">
+                                    <input type="hidden" name="item_id" value="<%= rest._id %>">
                                     <button type="submit" class="btn-wishlist-toggle active" title="Remove">
                                         <i class="bi bi-heart-fill text-danger"></i>
                                     </button>
@@ -101,9 +101,9 @@
                             </div>
                         </div>
                         <div class="p-3">
-                            <h5 class="fw-bold fs-6 mb-1"><%= rest.name  %></h5>
-                            <span class="badge bg-danger mb-2"><%= rest.cuisine  %></span>
-                            <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i><%= rest.location  %></div>
+                            <h5 class="fw-bold fs-6 mb-1"><%= rest.name %></h5>
+                            <span class="badge bg-danger mb-2"><%= rest.cuisine %></span>
+                            <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i><%= rest.location %></div>
                         </div>
                     </div>
                 </div>

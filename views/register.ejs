@@ -17,7 +17,7 @@
                                 <label class="form-label small fw-bold text-muted">Full Name *</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light border-0"><i class="bi bi-person text-primary"></i></span>
-                                    <input type="text" name="name" class="form-control bg-light border-0 py-2" placeholder="e.g. Rahul Sharma" value="<%= name || '' %>" required autofocus>
+                                    <input type="text" name="name" class="form-control bg-light border-0 py-2" placeholder="e.g. Rahul Sharma" value="<%= typeof name !== 'undefined' ? name : '' %>" required autofocus>
                                 </div>
                             </div>
 
@@ -25,7 +25,7 @@
                                 <label class="form-label small fw-bold text-muted">Email Address *</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light border-0"><i class="bi bi-envelope text-primary"></i></span>
-                                    <input type="email" name="email" class="form-control bg-light border-0 py-2" placeholder="name@example.com" value="<%= email || '' %>" required>
+                                    <input type="email" name="email" class="form-control bg-light border-0 py-2" placeholder="name@example.com" value="<%= typeof email !== 'undefined' ? email : '' %>" required>
                                 </div>
                             </div>
 
@@ -33,7 +33,7 @@
                                 <label class="form-label small fw-bold text-muted">Phone Number</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light border-0"><i class="bi bi-phone text-primary"></i></span>
-                                    <input type="tel" name="phone" class="form-control bg-light border-0 py-2" placeholder="+91 98765 43210" value="<%= phone || '' %>">
+                                    <input type="tel" name="phone" class="form-control bg-light border-0 py-2" placeholder="+91 98765 43210" value="<%= typeof phone !== 'undefined' ? phone : '' %>">
                                 </div>
                             </div>
 
@@ -41,7 +41,7 @@
                                 <label class="form-label small fw-bold text-muted">Home City</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light border-0"><i class="bi bi-geo text-primary"></i></span>
-                                    <input type="text" name="city" class="form-control bg-light border-0 py-2" placeholder="e.g. Delhi" value="<%= city || '' %>">
+                                    <input type="text" name="city" class="form-control bg-light border-0 py-2" placeholder="e.g. Delhi" value="<%= typeof city !== 'undefined' ? city : '' %>">
                                 </div>
                             </div>
 

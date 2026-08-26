@@ -113,9 +113,9 @@ router.get("/green", async (req, res) => {
   try {
     const db = getDb();
     const greenDestinations = await db.collection("destinations").find().sort({ eco_score: -1 }).limit(6).toArray();
-    res.render("green", { green_destinations: greenDestinations });
+    res.render("green", { green_destinations: greenDestinations, eco_destinations: greenDestinations });
   } catch (err) {
-    res.render("green", { green_destinations: [] });
+    res.render("green", { green_destinations: [], eco_destinations: [] });
   }
 });
 

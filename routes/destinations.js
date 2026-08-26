@@ -61,8 +61,11 @@ router.get("/explore", async (req, res) => {
     res.render("explore", {
       destinations,
       query: q || "",
+      search: q || "",
       selected_category: category || "All",
+      max_budget: budget_max || "",
       budget_max: budget_max || "",
+      min_rating: rating_min || "",
       rating_min: rating_min || "",
       sort_by: sort || "popular",
       categories: allCategories,
@@ -74,8 +77,11 @@ router.get("/explore", async (req, res) => {
     res.render("explore", {
       destinations: [],
       query: "",
+      search: "",
       selected_category: "All",
+      max_budget: "",
       budget_max: "",
+      min_rating: "",
       rating_min: "",
       sort_by: "popular",
       categories: [],
@@ -141,14 +147,28 @@ router.get("/destination/:id", async (req, res) => {
 router.get("/hotels", async (req, res) => {
   try {
     const db = getDb();
-    const { destination_id, hotel_type } = req.query;
+    const { destination_id, hotel_type, type, q, price } = req.query;
 
     let filter = {};
     if (destination_id) {
       filter["destination_id"] = { $in: [String(destination_id), toObjectId(destination_id)] };
     }
-    if (hotel_type && hotel_type !== "All") {
-      filter["type"] = { $regex: hotel_type, $options: "i" };
+    const selectedType = type || hotel_type;
+    if (selectedType && selectedType !== "All") {
+      filter["$or"] = [
+        { type: { $regex: selectedType, $options: "i" } },
+        { hotel_type: { $regex: selectedType, $options: "i" } }
+      ];
+    }
+    if (q && q.trim()) {
+      const regex = { $regex: q.trim(), $options: "i" };
+      filter["$or"] = [{ name: regex }, { location: regex }, { address: regex }];
+    }
+    if (price) {
+      filter["$or"] = [
+        { price: { $lte: Number(price) } },
+        { price_per_night: { $lte: Number(price) } }
+      ];
     }
 
     const hotels = await db.collection("hotels").find(filter).sort({ rating: -1 }).toArray();
@@ -160,17 +180,45 @@ router.get("/hotels", async (req, res) => {
     });
 
     hotels.forEach((h) => {
-      h.destination_name = destMap[String(h.destination_id)] || "India";
+      h.dest_name = destMap[String(h.destination_id)] || h.location || "India";
+      h.destination_name = h.dest_name;
     });
+
+    let wishlistHotelIds = [];
+    if (req.session && req.session.userId) {
+      const favs = await db.collection("favorites").find({
+        $or: [{ user_id: req.session.userId }, { user_id: toObjectId(req.session.userId) }],
+        item_type: "hotel"
+      }).toArray();
+      wishlistHotelIds = favs.map((f) => String(f.item_id));
+    }
+
+    const hotelTypes = ["All", "Luxury Resort", "Budget Hotel", "Homestay", "Hostel", "Heritage Palace", "Eco Resort", "Cottage", "Standard", "Luxury", "Budget", "Resort"];
 
     res.render("hotels", {
       hotels,
       destinations,
+      search: q || "",
       selected_dest: destination_id || "",
-      selected_type: hotel_type || "All"
+      selected_type: selectedType || "All",
+      max_price: price || "",
+      hotel_types: hotelTypes,
+      wishlist_hotel_ids: wishlistHotelIds,
+      current_user_name: req.session && req.session.name ? req.session.name : ""
     });
   } catch (err) {
-    res.render("hotels", { hotels: [], destinations: [], selected_dest: "", selected_type: "All" });
+    console.error("Hotels error:", err);
+    res.render("hotels", {
+      hotels: [],
+      destinations: [],
+      search: "",
+      selected_dest: "",
+      selected_type: "All",
+      max_price: "",
+      hotel_types: [],
+      wishlist_hotel_ids: [],
+      current_user_name: ""
+    });
   }
 });
 
@@ -178,7 +226,7 @@ router.get("/hotels", async (req, res) => {
 router.get("/restaurants", async (req, res) => {
   try {
     const db = getDb();
-    const { destination_id, cuisine } = req.query;
+    const { destination_id, cuisine, q, price } = req.query;
 
     let filter = {};
     if (destination_id) {
@@ -186,6 +234,13 @@ router.get("/restaurants", async (req, res) => {
     }
     if (cuisine && cuisine !== "All") {
       filter["cuisine"] = { $regex: cuisine, $options: "i" };
+    }
+    if (q && q.trim()) {
+      const regex = { $regex: q.trim(), $options: "i" };
+      filter["$or"] = [{ name: regex }, { location: regex }, { specialty: regex }, { popular_dishes: regex }];
+    }
+    if (price && price !== "All") {
+      filter["price_range"] = price;
     }
 
     const restaurants = await db.collection("restaurants").find(filter).sort({ rating: -1 }).toArray();
@@ -197,17 +252,43 @@ router.get("/restaurants", async (req, res) => {
     });
 
     restaurants.forEach((r) => {
-      r.destination_name = destMap[String(r.destination_id)] || "India";
+      r.dest_name = destMap[String(r.destination_id)] || r.location || "India";
+      r.destination_name = r.dest_name;
     });
+
+    let wishlistRestIds = [];
+    if (req.session && req.session.userId) {
+      const favs = await db.collection("favorites").find({
+        $or: [{ user_id: req.session.userId }, { user_id: toObjectId(req.session.userId) }],
+        item_type: "restaurant"
+      }).toArray();
+      wishlistRestIds = favs.map((f) => String(f.item_id));
+    }
+
+    const cuisines = ["All", "Indian", "North Indian", "South Indian", "Chinese", "Street Food", "Vegetarian", "Local Cuisine", "Cafe & Bakery", "Tibetan"];
 
     res.render("restaurants", {
       restaurants,
       destinations,
+      search: q || "",
       selected_dest: destination_id || "",
-      selected_cuisine: cuisine || "All"
+      selected_cuisine: cuisine || "All",
+      price_range: price || "All",
+      cuisines,
+      wishlist_rest_ids: wishlistRestIds
     });
   } catch (err) {
-    res.render("restaurants", { restaurants: [], destinations: [], selected_dest: "", selected_cuisine: "All" });
+    console.error("Restaurants error:", err);
+    res.render("restaurants", {
+      restaurants: [],
+      destinations: [],
+      search: "",
+      selected_dest: "",
+      selected_cuisine: "All",
+      price_range: "All",
+      cuisines: [],
+      wishlist_rest_ids: []
+    });
   }
 });
 
@@ -215,7 +296,7 @@ router.get("/restaurants", async (req, res) => {
 router.get("/attractions", async (req, res) => {
   try {
     const db = getDb();
-    const { destination_id, category } = req.query;
+    const { destination_id, category, q } = req.query;
 
     let filter = {};
     if (destination_id) {
@@ -223,6 +304,10 @@ router.get("/attractions", async (req, res) => {
     }
     if (category && category !== "All") {
       filter["category"] = { $regex: category, $options: "i" };
+    }
+    if (q && q.trim()) {
+      const regex = { $regex: q.trim(), $options: "i" };
+      filter["$or"] = [{ name: regex }, { description: regex }, { category: regex }];
     }
 
     const attractions = await db.collection("attractions").find(filter).toArray();
@@ -234,17 +319,30 @@ router.get("/attractions", async (req, res) => {
     });
 
     attractions.forEach((a) => {
-      a.destination_name = destMap[String(a.destination_id)] || "India";
+      a.dest_name = destMap[String(a.destination_id)] || "India";
+      a.destination_name = a.dest_name;
     });
+
+    const categories = ["All", "Adventure", "Historical", "Nature", "Religious", "Beach", "Wildlife", "Sightseeing"];
 
     res.render("attractions", {
       attractions,
       destinations,
+      search: q || "",
       selected_dest: destination_id || "",
-      selected_category: category || "All"
+      selected_category: category || "All",
+      categories
     });
   } catch (err) {
-    res.render("attractions", { attractions: [], destinations: [], selected_dest: "", selected_category: "All" });
+    console.error("Attractions error:", err);
+    res.render("attractions", {
+      attractions: [],
+      destinations: [],
+      search: "",
+      selected_dest: "",
+      selected_category: "All",
+      categories: []
+    });
   }
 });
 
@@ -253,25 +351,42 @@ router.get("/weather", async (req, res) => {
   try {
     const db = getDb();
     const destinations = await db.collection("destinations").find().sort({ name: 1 }).toArray();
-    const selectedDestId = req.query.destination_id || (destinations[0] ? String(destinations[0]._id) : "");
+    const cityQuery = req.query.city;
+    const selectedDestId = req.query.destination_id || "";
 
-    let targetDest = destinations.find((d) => String(d._id) === selectedDestId) || destinations[0];
-    let weatherData = null;
-
-    if (targetDest) {
-      weatherData = await getWeather(targetDest.name, targetDest.latitude, targetDest.longitude);
-    } else {
-      weatherData = await getWeather("New Delhi", 28.6139, 77.209);
+    let targetDest = null;
+    if (selectedDestId) {
+      targetDest = destinations.find((d) => String(d._id) === selectedDestId);
+    } else if (cityQuery && cityQuery.trim()) {
+      targetDest = destinations.find((d) => d.name.toLowerCase().includes(cityQuery.toLowerCase().trim()));
     }
+
+    if (!targetDest && destinations.length > 0) {
+      targetDest = destinations[0];
+    }
+
+    const cityName = cityQuery ? cityQuery.trim() : (targetDest ? targetDest.name : "New Delhi");
+    const lat = targetDest ? targetDest.latitude : 28.6139;
+    const lon = targetDest ? targetDest.longitude : 77.209;
+
+    const weatherData = await getWeather(cityName, lat, lon);
 
     res.render("weather", {
       destinations,
-      selected_dest_id: selectedDestId,
+      city: cityName,
+      selected_dest_id: targetDest ? String(targetDest._id) : selectedDestId,
       current_dest: targetDest,
       weather: weatherData
     });
   } catch (err) {
-    res.render("weather", { destinations: [], selected_dest_id: "", current_dest: null, weather: null });
+    console.error("Weather error:", err);
+    res.render("weather", {
+      destinations: [],
+      city: "New Delhi",
+      selected_dest_id: "",
+      current_dest: null,
+      weather: null
+    });
   }
 });
 
@@ -347,7 +462,7 @@ router.get("/api/map-data", async (req, res) => {
           location: parentDest.name,
           lat: Number(parentDest.latitude) + offsetLat,
           lon: Number(parentDest.longitude) + offsetLon,
-          price: h.price_per_night,
+          price: h.price_per_night || h.price || 2000,
           rating: h.rating,
           image: h.image,
           url: `/hotels?destination_id=${parentDest._id}`

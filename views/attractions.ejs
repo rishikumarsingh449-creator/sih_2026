@@ -14,16 +14,16 @@
                     <label class="form-label small fw-bold text-muted">Search Attraction / Activity</label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-0"><i class="bi bi-search text-primary"></i></span>
-                        <input type="text" name="q" class="form-control bg-light border-0" placeholder="e.g. Fort, Temple, Valley, Rafting..." value="<%= search  %>">
+                        <input type="text" name="q" class="form-control bg-light border-0" placeholder="e.g. Fort, Temple, Valley, Rafting..." value="<%= typeof search !== 'undefined' ? search : '' %>">
                     </div>
                 </div>
 
                 <div class="col-lg-4 col-md-6">
                     <label class="form-label small fw-bold text-muted">Attraction Category</label>
                     <select name="category" class="form-select bg-light border-0">
-                        <option value="All" <% if (! selected_category || selected_category == 'All' ) { %>selected<% } %>>All Categories</option>
-                        <% (categories  || []).forEach(function(cat) { %>
-                            <option value="<%= cat  %>" <% if (selected_category == cat ) { %>selected<% } %>><%= cat  %></option>
+                        <option value="All" <% if (typeof selected_category === 'undefined' || !selected_category || selected_category == 'All') { %>selected<% } %>>All Categories</option>
+                        <% (categories || []).forEach(function(cat) { %>
+                            <option value="<%= cat %>" <% if (typeof selected_category !== 'undefined' && selected_category == cat) { %>selected<% } %>><%= cat %></option>
                         <% }); %>
                     </select>
                 </div>
@@ -40,33 +40,33 @@
 
     <!-- Attractions Grid -->
     <div class="row g-4">
-        <% (attractions  || []).forEach(function(att) { %>
+        <% (attractions || []).forEach(function(att) { %>
         <div class="col-lg-4 col-md-6">
             <div class="attraction-card">
                 <div class="card-img-wrapper">
-                    <img src="<%= att.image  %>" alt="<%= att.name  %>" loading="lazy">
+                    <img src="<%= att.image %>" alt="<%= att.name %>" loading="lazy">
                     <div class="badge-overlay-top-left">
-                        <span class="badge bg-primary px-2 py-1"><%= att.category  %></span>
+                        <span class="badge bg-primary px-2 py-1"><%= att.category %></span>
                     </div>
                     <div class="badge-overlay-top-right">
                         <span class="badge bg-success text-white px-2 py-1">
-                            <% if (att.entry_fee == 0 ) { %>Free Entry<% } else { %>Entry: ₹<%= att.entry_fee  %><% } %>
+                            <% if (att.entry_fee == 0) { %>Free Entry<% } else { %>Entry: ₹<%= att.entry_fee %><% } %>
                         </span>
                     </div>
                 </div>
 
                 <div class="p-4 d-flex flex-column flex-grow-1">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="badge bg-light text-secondary border small"><%= att.dest_name  %></span>
-                        <span class="small text-muted"><i class="bi bi-clock me-1 text-primary"></i><%= att.recommended_time  %></span>
+                        <span class="badge bg-light text-secondary border small"><%= att.dest_name || att.destination_name || 'India' %></span>
+                        <span class="small text-muted"><i class="bi bi-clock me-1 text-primary"></i><%= att.recommended_time %></span>
                     </div>
 
-                    <h4 class="fw-bold mb-2 fs-5 text-dark mt-2"><%= att.name  %></h4>
-                    <p class="text-muted small mb-3 flex-grow-1"><%= att.description  %></p>
+                    <h4 class="fw-bold mb-2 fs-5 text-dark mt-2"><%= att.name %></h4>
+                    <p class="text-muted small mb-3 flex-grow-1"><%= att.description %></p>
 
                     <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
                         <span class="small text-muted"><i class="bi bi-camera me-1 text-warning"></i>Sightseeing</span>
-                        <a href="<%= url_for('destinations.explore', q=att.dest_name)  %>" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                        <a href="/explore?q=<%= encodeURIComponent(att.dest_name || att.destination_name || '') %>" class="btn btn-outline-primary btn-sm rounded-pill px-3">
                             View Destination
                         </a>
                     </div>

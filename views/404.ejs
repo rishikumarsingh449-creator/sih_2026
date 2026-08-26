@@ -5,7 +5,7 @@
     <h1 class="display-4 fw-bold text-dark mb-2">404</h1>
     <h3 class="fw-bold mb-3">Destination Not Found</h3>
     <p class="text-muted max-w-500 mx-auto mb-4">
-        <%= message || "The page || destination you are searching for might have been moved || does ! exist."  %>
+        <%= typeof message !== 'undefined' ? message : "The page or destination you are searching for might have been moved or does not exist." %>
     </p>
     <div class="d-flex justify-content-center gap-2">
         <a href="/" class="btn btn-primary rounded-pill px-4 fw-bold">

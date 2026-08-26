@@ -12,13 +12,13 @@
                 
                 <div class="card-body p-4 p-md-5">
                     <form method="POST" action="/login">
-                        <input type="hidden" name="next" value="<%= nextUrl || '' %>">
+                        <input type="hidden" name="next" value="<%= typeof nextUrl !== 'undefined' ? nextUrl : '' %>">
 
                         <div class="mb-3">
                             <label class="form-label small fw-bold text-muted">Email Address</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light border-0"><i class="bi bi-envelope text-primary"></i></span>
-                                <input type="email" name="email" id="login_email" class="form-control bg-light border-0 py-2" placeholder="name@example.com" value="<%= email || '' %>" required autofocus>
+                                <input type="email" name="email" id="login_email" class="form-control bg-light border-0 py-2" placeholder="name@example.com" value="<%= typeof email !== 'undefined' ? email : '' %>" required autofocus>
                             </div>
                         </div>
 

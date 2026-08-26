@@ -93,6 +93,37 @@
                 </div>
                 {% endif %}
 
+                <!-- AI Destination Intelligence Card -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-gradient bg-light border-start border-4 border-primary">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-primary-gradient px-3 py-1 rounded-pill">
+                                <i class="bi bi-stars me-1"></i> AI Destination Intelligence
+                            </span>
+                        </div>
+                        <span class="badge bg-success-subtle text-success small border border-success-subtle">95% Traveler Satisfaction</span>
+                    </div>
+
+                    <p class="small text-dark mb-3">
+                        🤖 <strong>AI Summary:</strong> {{ destination.name }} is celebrated for its scenic vistas, authentic local delicacies, and vibrant culture. Best visited during <strong>{{ destination.best_time or 'October to March' }}</strong> with an ideal vacation duration of <strong>{{ destination.recommended_duration or '3 to 5 Days' }}</strong>.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill btn-ask-ai" data-destination="{{ destination.name }}" data-topic="itinerary">
+                            <i class="bi bi-magic me-1"></i> AI Itinerary for {{ destination.name }}
+                        </button>
+                        <a href="/ai-packing?destination={{ destination.name }}" class="btn btn-sm btn-outline-info rounded-pill">
+                            <i class="bi bi-bag-check me-1"></i> Packing Checklist
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-warning text-dark rounded-pill btn-ask-ai" data-destination="{{ destination.name }}" data-topic="food">
+                            <i class="bi bi-egg-fried me-1"></i> Ask AI Top Foods
+                        </button>
+                        <a href="/planner?destination_id={{ destination._id }}" class="btn btn-sm btn-primary rounded-pill ms-auto">
+                            <i class="bi bi-calendar3 me-1"></i> Plan Trip in Planner
+                        </a>
+                    </div>
+                </div>
+
                 <!-- Local Cuisine -->
                 {% if destination.local_food %}
                 <h5 class="fw-bold fs-6 text-dark mb-2"><i class="bi bi-egg-fried text-warning me-2"></i>Famous Local Dishes to Try:</h5>

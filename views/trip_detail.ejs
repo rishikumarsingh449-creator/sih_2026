@@ -34,43 +34,71 @@
             <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
                 <h4 class="fw-bold mb-4"><i class="bi bi-calendar-check text-primary me-2"></i>Day-by-Day Schedule</h4>
 
-                <% if (trip.itinerary ) { %>
-                <div class="d-flex flex-column gap-3">
-                    <% (trip.itinerary  || []).forEach(function(day) { %>
-                    <div class="timeline-day-card">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
+                <% if (trip.itinerary && trip.itinerary.length > 0) { %>
+                <div class="d-flex flex-column gap-4">
+                    <% (trip.itinerary || []).forEach(function(day) { %>
+                    <div class="timeline-day-card card border-0 shadow-sm rounded-4 p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
                             <h5 class="fw-bold fs-6 mb-0 text-dark">
-                                <span class="badge bg-primary me-2">DAY <%= day.day  %></span>
-                                <%= day.title  %>
+                                <span class="badge bg-primary me-2">DAY <%= day.day || day.day_number %></span>
+                                <%= day.title || day.day_title || "Daily Highlights" %>
                             </h5>
-                            <% if (day.daily_estimated_cost ) { %>
+                            <% if (day.daily_estimated_cost || day.estimated_day_cost || day.estimated_cost) { %>
                             <span class="small fw-bold text-muted">
-                                Daily Est: <strong class="text-primary">₹<%= Number(day.daily_estimated_cost).toLocaleString("en-IN") %></strong>
+                                Est. Cost: <strong class="text-primary">₹<%= Number(day.daily_estimated_cost || day.estimated_day_cost || day.estimated_cost).toLocaleString("en-IN") %></strong>
                             </span>
                             <% } %>
                         </div>
 
+                        <% if (day.morning || day.afternoon || day.evening) { %>
+                        <div class="d-flex flex-column gap-3">
+                            <% if (day.morning) { %>
+                            <div class="d-flex gap-3 align-items-start p-2 rounded-3 bg-light">
+                                <span class="badge bg-warning text-dark px-2 py-1"><i class="bi bi-sunrise me-1"></i>Morning</span>
+                                <div class="small text-dark flex-grow-1"><%= day.morning %></div>
+                            </div>
+                            <% } %>
+                            <% if (day.afternoon) { %>
+                            <div class="d-flex gap-3 align-items-start p-2 rounded-3 bg-light">
+                                <span class="badge bg-info text-dark px-2 py-1"><i class="bi bi-sun me-1"></i>Afternoon</span>
+                                <div class="small text-dark flex-grow-1"><%= day.afternoon %></div>
+                            </div>
+                            <% } %>
+                            <% if (day.evening) { %>
+                            <div class="d-flex gap-3 align-items-start p-2 rounded-3 bg-light">
+                                <span class="badge bg-dark text-white px-2 py-1"><i class="bi bi-moon-stars me-1"></i>Evening</span>
+                                <div class="small text-dark flex-grow-1"><%= day.evening %></div>
+                            </div>
+                            <% } %>
+                            <% if (day.recommended_meal || day.restaurant) { %>
+                            <div class="small text-muted border-top pt-2">
+                                <i class="bi bi-egg-fried text-warning me-1"></i><strong>Food Highlight:</strong> <%= day.recommended_meal || day.restaurant %>
+                            </div>
+                            <% } %>
+                        </div>
+                        <% } else if (day.activities && day.activities.length > 0) { %>
                         <div class="d-flex flex-column gap-2">
-                            <% (day.activities  || []).forEach(function(act) { %>
-                            <div class="timeline-activity-item">
-                                <div class="timeline-time-badge"><%= act.time  %></div>
+                            <% (day.activities || []).forEach(function(act) { %>
+                            <div class="timeline-activity-item d-flex gap-3 align-items-start p-2 rounded-3 bg-light">
+                                <div class="timeline-time-badge badge bg-primary-subtle text-primary"><%= act.time %></div>
                                 <div class="flex-grow-1">
                                     <div class="d-flex justify-content-between align-items-start">
-                                        <strong class="text-dark"><%= act.activity  %></strong>
-                                        <% if (act.cost ) { %>
+                                        <strong class="text-dark small"><%= act.activity %></strong>
+                                        <% if (act.cost) { %>
                                             <span class="badge bg-light text-dark border ms-2">₹<%= Number(act.cost).toLocaleString("en-IN") %></span>
                                         <% } %>
                                     </div>
                                     <div class="small text-muted mt-1">
-                                        <i class="bi bi-geo-alt me-1 text-danger"></i><%= act.location  %>
-                                        <% if (act.type ) { %>
-                                            <span class="badge bg-secondary-subtle text-secondary ms-2"><%= act.type  %></span>
+                                        <i class="bi bi-geo-alt me-1 text-danger"></i><%= act.location %>
+                                        <% if (act.type) { %>
+                                            <span class="badge bg-secondary-subtle text-secondary ms-2"><%= act.type %></span>
                                         <% } %>
                                     </div>
                                 </div>
                             </div>
                             <% }); %>
                         </div>
+                        <% } %>
                     </div>
                     <% }); %>
                 </div>

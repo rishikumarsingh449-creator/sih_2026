@@ -28,22 +28,22 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <% (restaurants  || []).forEach(function(r) { %>
+                    <% (restaurants || []).forEach(function(r) { %>
                     <tr>
                         <td>
                             <div class="d-flex align-items-center gap-2">
-                                <img src="<%= r.image  %>" alt="<%= r.name  %>" style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px;">
+                                <img src="<%= r.image %>" alt="<%= r.name %>" style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px;">
                                 <div>
-                                    <strong><%= r.name  %></strong>
-                                    <div class="small text-muted"><%= r.location  %></div>
+                                    <strong><%= r.name %></strong>
+                                    <div class="small text-muted"><%= r.location %></div>
                                 </div>
                             </div>
                         </td>
-                        <td><span class="badge bg-light text-dark border"><%= r.dest_name  %></span></td>
-                        <td><span class="badge bg-danger"><%= r.cuisine  %></span></td>
-                        <td><span class="badge bg-secondary"><%= r.price_range  %></span></td>
-                        <td><span class="badge bg-warning text-dark">★ <%= r.rating  %></span></td>
-                        <td class="small text-muted"><%= r.popular_dishes|join(', ')  %></td>
+                        <td><span class="badge bg-light text-dark border"><%= r.dest_name || r.destination_name || 'India' %></span></td>
+                        <td><span class="badge bg-danger"><%= r.cuisine %></span></td>
+                        <td><span class="badge bg-secondary"><%= r.price_range %></span></td>
+                        <td><span class="badge bg-warning text-dark">★ <%= r.rating %></span></td>
+                        <td class="small text-muted"><%= Array.isArray(r.popular_dishes) ? r.popular_dishes.join(', ') : (r.popular_dishes || r.specialty || '') %></td>
                         <td class="text-end">
                             <form action="/admin/restaurants/delete/<%= r._id %>" method="POST" onsubmit="return confirm('Delete this restaurant?');" class="d-inline">
                                 <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-2">
@@ -76,8 +76,8 @@
                     <div class="mb-3">
                         <label class="form-label small fw-bold">Select Destination *</label>
                         <select name="destination_id" class="form-select" required>
-                            <% (destinations  || []).forEach(function(d) { %>
-                                <option value="<%= d._id  %>"><%= d.name  %></option>
+                            <% (destinations || []).forEach(function(d) { %>
+                                <option value="<%= d._id %>"><%= d.name %></option>
                             <% }); %>
                         </select>
                     </div>

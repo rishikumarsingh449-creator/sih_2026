@@ -14,16 +14,16 @@
                     <label class="form-label small fw-bold text-muted">Search Hotel / Location</label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-0"><i class="bi bi-search text-primary"></i></span>
-                        <input type="text" name="q" class="form-control bg-light border-0" placeholder="e.g. Manali, Resort, Palace..." value="<%= search  %>">
+                        <input type="text" name="q" class="form-control bg-light border-0" placeholder="e.g. Manali, Resort, Palace..." value="<%= typeof search !== 'undefined' ? search : '' %>">
                     </div>
                 </div>
 
                 <div class="col-lg-3 col-md-6">
                     <label class="form-label small fw-bold text-muted">Hotel Type</label>
                     <select name="type" class="form-select bg-light border-0">
-                        <option value="All" <% if (! selected_type || selected_type == 'All' ) { %>selected<% } %>>All Types</option>
-                        <% (hotel_types  || []).forEach(function(t) { %>
-                            <option value="<%= t  %>" <% if (selected_type == t ) { %>selected<% } %>><%= t  %></option>
+                        <option value="All" <% if (typeof selected_type === 'undefined' || !selected_type || selected_type == 'All') { %>selected<% } %>>All Types</option>
+                        <% (typeof hotel_types !== 'undefined' && hotel_types ? hotel_types : ['All', 'Luxury Resort', 'Budget Hotel', 'Homestay', 'Hostel', 'Heritage Palace', 'Eco Resort', 'Cottage']).filter(t => t !== 'All').forEach(function(t) { %>
+                            <option value="<%= t %>" <% if (typeof selected_type !== 'undefined' && selected_type == t) { %>selected<% } %>><%= t %></option>
                         <% }); %>
                     </select>
                 </div>
@@ -31,10 +31,10 @@
                 <div class="col-lg-3 col-md-6">
                     <label class="form-label small fw-bold text-muted">Max Price / Night</label>
                     <select name="price" class="form-select bg-light border-0">
-                        <option value="" <% if (! max_price ) { %>selected<% } %>>Any Price</option>
-                        <option value="1500" <% if (max_price == '1500' ) { %>selected<% } %>>Under ₹1,500</option>
-                        <option value="3500" <% if (max_price == '3500' ) { %>selected<% } %>>Under ₹3,500</option>
-                        <option value="6000" <% if (max_price == '6000' ) { %>selected<% } %>>Under ₹6,000</option>
+                        <option value="" <% if (typeof max_price === 'undefined' || !max_price) { %>selected<% } %>>Any Price</option>
+                        <option value="1500" <% if (typeof max_price !== 'undefined' && max_price == '1500') { %>selected<% } %>>Under ₹1,500</option>
+                        <option value="3500" <% if (typeof max_price !== 'undefined' && max_price == '3500') { %>selected<% } %>>Under ₹3,500</option>
+                        <option value="6000" <% if (typeof max_price !== 'undefined' && max_price == '6000') { %>selected<% } %>>Under ₹6,000</option>
                     </select>
                 </div>
 
@@ -50,46 +50,47 @@
 
     <!-- Hotels Grid -->
     <div class="row g-4">
-        <% (hotels  || []).forEach(function(hotel) { %>
+        <% (hotels || []).forEach(function(hotel) { %>
+        <% const inWish = (typeof wishlist_hotel_ids !== 'undefined' && Array.isArray(wishlist_hotel_ids)) ? wishlist_hotel_ids.includes(String(hotel._id)) : false; %>
         <div class="col-lg-4 col-md-6">
             <div class="hotel-card">
                 <div class="card-img-wrapper">
-                    <img src="<%= hotel.image  %>" alt="<%= hotel.name  %>" loading="lazy">
+                    <img src="<%= hotel.image %>" alt="<%= hotel.name %>" loading="lazy">
                     <div class="badge-overlay-top-left">
-                        <span class="badge bg-primary px-2 py-1"><%= hotel.hotel_type  %></span>
+                        <span class="badge bg-primary px-2 py-1"><%= hotel.hotel_type || hotel.type || 'Hotel' %></span>
                     </div>
                     <div class="badge-overlay-top-right">
-                        <button class="btn-wishlist-toggle <% if (hotel._id|string in wishlist_hotel_ids ) { %>active<% } %>" 
-                                data-item-id="<%= hotel._id  %>" 
+                        <button class="btn-wishlist-toggle <%= inWish ? 'active' : '' %>" 
+                                data-item-id="<%= hotel._id %>" 
                                 data-item-type="hotel" 
                                 title="Save Hotel">
-                            <i class="bi <% if (hotel._id|string in wishlist_hotel_ids ) { %>bi-heart-fill text-danger<% } else { %>bi-heart<% } %>"></i>
+                            <i class="bi <%= inWish ? 'bi-heart-fill text-danger' : 'bi-heart' %>"></i>
                         </button>
                     </div>
                 </div>
 
                 <div class="p-4 d-flex flex-column flex-grow-1">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="small text-muted"><i class="bi bi-geo-alt-fill text-danger me-1"></i><%= hotel.location  %></span>
-                        <span class="rating-badge"><i class="bi bi-star-fill text-warning"></i> <%= hotel.rating  %></span>
+                        <span class="small text-muted"><i class="bi bi-geo-alt-fill text-danger me-1"></i><%= hotel.location %></span>
+                        <span class="rating-badge"><i class="bi bi-star-fill text-warning"></i> <%= hotel.rating %></span>
                     </div>
 
-                    <h4 class="fw-bold mb-2 fs-5 text-dark"><%= hotel.name  %></h4>
-                    <span class="badge bg-light text-secondary border mb-3 w-fit"><%= hotel.dest_name  %></span>
+                    <h4 class="fw-bold mb-2 fs-5 text-dark"><%= hotel.name %></h4>
+                    <span class="badge bg-light text-secondary border mb-3 w-fit"><%= hotel.dest_name || hotel.destination_name || 'India' %></span>
 
                     <div class="d-flex flex-wrap gap-1 mb-3">
-                        <% (hotel.facilities  || []).forEach(function(fac) { %>
-                            <span class="badge bg-light text-dark border small"><%= fac  %></span>
+                        <% (hotel.facilities || hotel.amenities || []).forEach(function(fac) { %>
+                            <span class="badge bg-light text-dark border small"><%= fac %></span>
                         <% }); %>
                     </div>
 
                     <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
                         <div>
                             <span class="text-muted small d-block">Starting from</span>
-                            <span class="fw-bold text-success fs-5">₹<%= Number(hotel.price).toLocaleString("en-IN") %></span>
+                            <span class="fw-bold text-success fs-5">₹<%= Number(hotel.price || hotel.price_per_night || 2000).toLocaleString("en-IN") %></span>
                             <small class="text-muted">/ night</small>
                         </div>
-                        <button class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#inquireModal<%= hotel._id  %>">
+                        <button class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#inquireModal<%= hotel._id %>">
                             Inquire Stay
                         </button>
                     </div>
@@ -97,26 +98,26 @@
             </div>
 
             <!-- Inquiry Modal -->
-            <div class="modal fade" id="inquireModal<%= hotel._id  %>" tabindex="-1" aria-hidden="true">
+            <div class="modal fade" id="inquireModal<%= hotel._id %>" tabindex="-1" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content rounded-4 border-0 shadow">
                         <div class="modal-header border-0 bg-light rounded-top-4">
-                            <h5 class="modal-title fw-bold">Inquire Stay at <%= hotel.name  %></h5>
+                            <h5 class="modal-title fw-bold">Inquire Stay at <%= hotel.name %></h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body p-4">
                             <div class="d-flex gap-3 mb-3">
-                                <img src="<%= hotel.image  %>" alt="<%= hotel.name  %>" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
+                                <img src="<%= hotel.image %>" alt="<%= hotel.name %>" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
                                 <div>
-                                    <h6 class="fw-bold mb-1"><%= hotel.name  %></h6>
-                                    <div class="small text-muted"><i class="bi bi-geo-alt me-1 text-danger"></i><%= hotel.location  %></div>
-                                    <div class="fw-bold text-success mt-1">₹<%= Number(hotel.price).toLocaleString("en-IN") %> / night</div>
+                                    <h6 class="fw-bold mb-1"><%= hotel.name %></h6>
+                                    <div class="small text-muted"><i class="bi bi-geo-alt me-1 text-danger"></i><%= hotel.location %></div>
+                                    <div class="fw-bold text-success mt-1">₹<%= Number(hotel.price || hotel.price_per_night || 2000).toLocaleString("en-IN") %> / night</div>
                                 </div>
                             </div>
-                            <form onsubmit="event.preventDefault(); alert('Demo: Booking inquiry sent to ' + '<%= hotel.name  %>' + '!'); bootstrap.Modal.getInstance(this.closest('.modal')).hide();">
+                            <form onsubmit="event.preventDefault(); alert('Demo: Booking inquiry sent to ' + '<%= hotel.name %>' + '!'); bootstrap.Modal.getInstance(this.closest('.modal')).hide();">
                                 <div class="mb-3">
                                     <label class="form-label small fw-bold">Your Name</label>
-                                    <input type="text" class="form-control" value="<%= current_user_name || ''  %>" placeholder="Enter full name" required>
+                                    <input type="text" class="form-control" value="<%= (session && session.name) ? session.name : (typeof current_user_name !== 'undefined' ? current_user_name : '') %>" placeholder="Enter full name" required>
                                 </div>
                                 <div class="row g-2 mb-3">
                                     <div class="col-6">
